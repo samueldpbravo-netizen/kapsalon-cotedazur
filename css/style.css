@@ -119,6 +119,8 @@ section[id] { scroll-margin-top: 64px; }
 .st-view.flat canvas { display: none; }
 .st-turnhint { position: absolute; left: 0; right: 0; bottom: 64px; margin: 0; text-align: center; font-size: 14px; font-weight: 500; color: #fffbf4; text-shadow: 0 1px 8px rgba(10, 30, 50, .8); pointer-events: none; transition: opacity .4s; }
 .st-turnhint.gone { opacity: 0; }
+.st-wait { position: absolute; left: 50%; top: 14px; translate: -50% 0; margin: 0; max-width: 70%; padding: 8px 14px; border-radius: 9px; background: rgba(255, 251, 244, .94); color: var(--sea); font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.st-wait.on { opacity: 1; }
 .st-turn { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; display: flex; background: rgba(255, 251, 244, .94); border-radius: 11px; padding: 3px; }
 .st-turn button { border: 0; background: none; color: var(--sea); font-size: 14.5px; font-weight: 600; line-height: 1; padding: 11px 16px; border-radius: 8px; cursor: pointer; transition: background .2s, color .2s; }
 .st-turn button.on { background: var(--sea); color: #fffbf4; }
@@ -142,6 +144,12 @@ section[id] { scroll-margin-top: 64px; }
 
 .thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .thumbs.small { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 88%; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.chips button { border: 0; background: none; padding: 7px 0 5px; color: rgba(255, 251, 244, .78); font-size: 15.5px; font-weight: 500; line-height: 1.2; cursor: pointer; box-shadow: inset 0 -2.5px 0 transparent; transition: color .2s, box-shadow .2s; white-space: nowrap; }
+.chips button:hover { color: #fff; }
+.chips button[aria-pressed=true] { color: #fff; box-shadow: inset 0 -2.5px 0 var(--sun); }
+.pick { position: relative; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 10px; height: 402px; align-content: start; overflow-y: auto; padding: 4px 10px 4px 4px; margin: 0 -10px 0 -4px; scrollbar-width: thin; scrollbar-color: rgba(255, 251, 244, .45) transparent; transition: opacity .15s; }
+.pick.swap { opacity: 0; }
 .thumb, .sg, .sw { position: relative; cursor: pointer; }
 .thumb input, .sg input, .sw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
 .off input { cursor: default !important; }
@@ -268,7 +276,7 @@ footer { background: var(--sea-2); color: #e9e1d3; padding: 52px 0 40px; font-si
   .st-panel { border-bottom: 0; margin: 0; padding-bottom: 32px; }
   #p-kapsel { grid-column: 1; grid-row: 1 / 3; } #p-lengte { grid-column: 1; grid-row: 3; }
   #p-kleur { grid-column: 2; grid-row: 1; } #p-techniek { grid-column: 2; grid-row: 2 / 4; }
-  .thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 360px; }
+  .pick { grid-template-columns: repeat(4, minmax(0, 1fr)); height: 470px; }
   .thumbs.small { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; }
 }
 @media (min-width: 2300px) { :root { --max: 1840px; } body { font-size: 18px; } }
@@ -291,6 +299,11 @@ footer { background: var(--sea-2); color: #e9e1d3; padding: 52px 0 40px; font-si
   .st-panel { grid-area: 1 / 1; border: 0; margin: 0; padding: 14px var(--pad) 12px !important; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
   .st-panel.on { visibility: visible; opacity: 1; }
   .st-panel h3 { display: none; }
+  /* gsm: twee rijen die je opzij veegt */
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); }
+  .chips::-webkit-scrollbar { display: none; }
+  .pick { height: auto; grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 92px; justify-content: start; gap: 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; margin: 0 calc(-1 * var(--pad)); padding: 3px var(--pad) 6px; scrollbar-width: none; }
+  .pick::-webkit-scrollbar { display: none; }
 }
 @media (max-width: 640px) {
   :root { --pad: 16px; }
@@ -344,7 +357,9 @@ footer { background: var(--sea-2); color: #e9e1d3; padding: 52px 0 40px; font-si
   .st-panel h4 { font-size: 13px; margin-bottom: 5px; }
   .st-panel > h4 { margin-bottom: -7px; }
   .pair { gap: 12px; }
-  .thumbs { gap: 7px; } .thumbs.small { max-width: none; gap: 7px; }
+  .thumbs { gap: 7px; } .pick { grid-auto-columns: 74px; gap: 8px; } .pick img { aspect-ratio: 22 / 23; object-fit: cover; } .pick .thumb span { min-height: 88px; }
+  .chips { gap: 4px 16px; } .chips button { font-size: 14px; }
+  .thumbs.small { max-width: none; gap: 7px; }
   .thumbs.small img { aspect-ratio: 1; object-fit: cover; }
   .thumb span { font-size: 11.5px; }
   .thumb img { border-radius: 8px; margin-bottom: 4px; }

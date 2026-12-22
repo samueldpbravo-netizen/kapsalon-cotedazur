@@ -85,6 +85,7 @@
         <div class="st-view" data-view>
           <img src="img/kapsel/poster.webp" alt="" width="880" height="992" loading="lazy" data-poster>
           <canvas id="hoofd" role="img" aria-label="3D-voorbeeld van je kapsel. Sleep om te draaien."></canvas>
+          <p class="st-wait" data-wait role="status"></p>
           <p class="st-turnhint" data-turnhint>Sleep om te draaien</p>
           <div class="st-skin" data-skin role="radiogroup" aria-label="Huidtint van het voorbeeld"></div>
           <div class="st-turn" role="group" aria-label="Bekijk het hoofd van">
@@ -101,16 +102,19 @@
           <div class="st-panels">
             <section class="st-panel" id="p-kapsel" data-panel="kapsel" aria-labelledby="tab-kapsel">
               <h3><i>1</i>Kapsel</h3>
-              <div class="thumbs" data-opt="cut" role="radiogroup" aria-label="Kapsel"></div>
-              <div class="pair">
-                <div><h4>Pony</h4><div class="seg" data-opt="fringe" role="radiogroup" aria-label="Pony"></div></div>
-                <div><h4>Scheiding</h4><div class="seg" data-opt="part" role="radiogroup" aria-label="Scheiding"></div></div>
-              </div>
+              <div class="chips" data-filter role="group" aria-label="Soort kapsel"></div>
+              <div class="thumbs pick" data-opt="cut" role="radiogroup" aria-label="Kapsel"></div>
             </section>
             <section class="st-panel" id="p-lengte" data-panel="lengte" aria-labelledby="tab-lengte">
               <h3><i>2</i>Lengte</h3>
-              <div class="slide"><div class="top"><h4>Lengte</h4><output data-out="len"></output></div><input type="range" min="0" max="100" data-range="len" aria-label="Lengte"></div>
-              <h4>Structuur</h4><div class="seg" data-opt="tex" role="radiogroup" aria-label="Structuur"></div>
+              <div class="pair">
+                <div class="slide"><div class="top"><h4 data-len-label>Lengte</h4><output data-out="len"></output></div><input type="range" min="0" max="100" data-range="len" aria-label="Lengte"></div>
+                <div class="slide" data-dim="vol"><div class="top"><h4>Volume</h4><output data-out="vol"></output></div><input type="range" min="0" max="100" data-range="vol" aria-label="Volume"></div>
+              </div>
+              <div class="pair wide">
+                <div data-dim="tex"><h4>Slag</h4><div class="seg" data-opt="tex" role="radiogroup" aria-label="Slag"></div></div>
+                <div><h4>Spiegelen</h4><div class="seg" data-opt="flip" role="radiogroup" aria-label="Kapsel spiegelen"></div></div>
+              </div>
             </section>
             <section class="st-panel" id="p-kleur" data-panel="kleur" aria-labelledby="tab-kleur">
               <h3><i>3</i>Kleur</h3>

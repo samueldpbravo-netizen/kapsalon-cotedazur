@@ -5,7 +5,7 @@ Open `index.html` in een browser. Alles werkt zonder internet, behalve de knoppe
 ## Wat zit erin
 
 - **Hero**: een zee bij zonsondergang op een canvas. De lijnen van het water bewegen als haarlokken en reageren op de muis. Live status: open of gesloten, en wanneer de zaak weer opent.
-- **Kapselstudio** (de reden om te betalen): een 3D-hoofd dat je met je vinger of muis ronddraait. In vier stappen kiest de klant een kapsel (6 soorten, pony, scheiding), de lengte en structuur, de eigen kleur, en een techniek (balayage, highlights, ombré, lokken rond het gezicht) met tweede kleur, begin, sterkte, plaats (voor, zij, achter) en donkere wortel. "Voeg toe aan je afspraak" zet het kapsel met drie beelden en een beschrijving in de aanvraag. De mail naar de kapsalon bevat een link die precies dat kapsel opnieuw opent.
+- **Kapselstudio** (de reden om te betalen): een 3D-hoofd dat je met je vinger of muis ronddraait. In vier stappen kiest de klant een kapsel (54 volledige kapsels: kort, bob, halflang, lang, krullen, vlechten, opgestoken), de lengte, het volume en de slag, de eigen kleur, en een techniek (balayage, highlights, ombré, rond het gezicht) met een tweede kleur, beginpunt, sterkte, plaats en donkere wortel. Het resultaat gaat met drie beelden mee naar de afspraak.
 - **Afspraak aanvragen**: behandeling, dag, moment, naam en telefoon. Gesloten dagen worden tegengehouden met de eerstvolgende open dag erbij. Op het einde staat een overzicht klaar om te versturen of te bellen.
 - **Behandelingen**: zes naast elkaar, drie per rij, ook op gsm. Tikken vult de aanvraag meteen in.
 - **Uren en route**, juridische info, privacy, cookies. Geen cookies, de site bewaart niets in de browser.
@@ -13,7 +13,7 @@ Open `index.html` in een browser. Alles werkt zonder internet, behalve de knoppe
 
 ### Hoe de kapselstudio werkt
 
-- `js/kapsel3d.js` tekent het hoofd en tot 15.000 lokken met WebGL2, zonder bibliotheek. Op gsm zijn het er 9.000, en het aantal beeldpunten zakt vanzelf als het toestel het niet volgt.
+- `js/kapsel3d.js` tekent het hoofd en het kapsel met WebGL2, zonder bibliotheek. Elk kapsel is één volledig model in `haar3d/` (een `.bin` met de vorm en een `.webp` met de haartextuur, samen 100 tot 700 kB) en wordt pas geladen als je het kiest. Het aantal beeldpunten zakt vanzelf als het toestel het niet volgt.
 - `js/hoofd.js` is het hoofdmodel uit MakeHuman, vrij te gebruiken (CC0).
 - Alles laadt pas wanneer de studio in de buurt van het scherm komt. Zonder WebGL2 blijven alle keuzes werken met een vast beeld.
 - Kapsels, technieken en kleuren staan in `js/data.js` onder `studio`. De kleine beelden in `img/kapsel` zijn schermafdrukken van hetzelfde hoofd.
@@ -36,7 +36,7 @@ De Planity-pagina van de zaak is niet geclaimd ("Vous êtes responsable de Kapsa
 | "Sinds 2008" | 2008 | Oprichtingsdatum van het bedrijf in de Gouden Gids (21 juli 2008). |
 | Score | 4,9 uit 139 reviews | Checken op Google vlak voor het bezoek. |
 | Foto balayage | voor en na, van hun eigen Google-profiel (maart 2026) | Vraag of de foto op de site mag, ook aan de klant op de foto. |
-| Andere foto's | gratis Unsplash-foto's in `img/haar` (800 bij 600) | Vervang door eigen werk. Vraag 6 tot 10 foto's: resultaten, de zaak, de gevel. |
+| Andere foto's | gratis foto's van Unsplash en Pexels in `img/haar` (800 bij 600), elk nagekeken op de behandeling | Vervang door eigen werk. Vraag 6 tot 10 foto's: resultaten, de zaak, de gevel. |
 | Logo | nieuw: dikke donkerblauwe letters met zon en golven | Op Google staat een ander logo: goud en grijs op zwart, met de naam "COTE D'AZUR". Vraag welk logo en welke schrijfwijze ze willen, en vergelijk met de gevel. |
 
 ## Lanceren
@@ -59,4 +59,10 @@ Niet in de week voor Kerstmis en Nieuwjaar (drukste weken van een kapper). Bezoe
 
 Lettertype: Jost, SIL Open Font License (zie `fonts/`).
 
-Foto's: balayage van het Google-profiel van de kapsalon. De andere vijf van Unsplash (Unsplash-licentie, gratis voor commercieel gebruik), nummers: dames 1580618672591, extensions 1554519934, weave 1605980625600, keratine 1634449571010, kinderen 1622286342621.
+Foto's: balayage van het Google-profiel van de kapsalon. Dameskapsel van Unsplash (1580618672591, Unsplash-licentie). Extensions 14730867, weave 12275480, keratine 3738359 en kinderen 7697356 van Pexels (Pexels-licentie). Beide gratis voor commercieel gebruik.
+
+Kapselmodellen uit de asset packs van de MakeHuman-community, omgezet voor deze site (vorm op het hoofd gepast, textuur naar grijswaarden, gladder gemaakt):
+
+- **CC BY** (naam verplicht, staat ook in `juridische-info.html`): Elvaerwyn (stekels, zijscheiding, bob-volle-pony, bob-golf, lob-lagen, brushing, lagen-pony, zij-golf, lang-lagen, lang-vol, half-op, half-op-strak, lang-krul, puffs, lange-vlecht, wrong, knot-vlechten), culturalibre (bob-luchtig, lang-golf), punkduck (lang-sluik, krullen, losse-krullen).
+- **CC0**: MakeHuman (kort-krul, pixie, pixie-lok, naar-achter, bob-asymmetrisch, bob-lok, lang-achter, vlecht, staart), MargaretToigo (zes rechte, gebrushte en aflopende bobs), Cortu (lob-pony, shag), culturalibre (kort-gestileerd, lang-steil), Elvaerwyn (twee-vlechten, franse-vlecht, losse-vlecht, vlecht-op), littleright (bob-rond), sonntag78 (halflang-los), RehmanPolanski (donut).
+- **Zelf gemaakt voor deze site**: afro, afro-kort, box-braids, box-braids-kort, locs, cornrows.

@@ -1,12 +1,11 @@
 /*
-  Kapsel in 3D. Zonder bibliotheek: WebGL2, een hoofd (js/hoofd.js, MakeHuman, CC0) en haar dat uit de hoofdhuid groeit.
-  Een paar honderd gidslokken volgen de scheiding, de zwaartekracht en de vorm van hoofd en schouders.
-  De andere lokken volgen de dichtstbijzijnde gidsen op de videokaart, met golf, krul, kleur en schaduw.
+  Kapsel in 3D. Zonder bibliotheek: WebGL2, een hoofd (js/hoofd.js, MakeHuman, CC0) en per kapsel één volledig haarmodel
+  met echte haartextuur (map haar3d). Lengte, volume, kleur en techniek gebeuren op de videokaart.
+  Herkomst en licenties van de modellen: README.md en juridische-info.html.
   Eenheid: 1 = 10 cm. Neus wijst naar +z.
 */
 (function () {
   "use strict";
-  var PT = 26, G = 440, SEG = 36;
   var C = [0, 6.72, 0.38];
 
   /* ---------- klein rekenwerk ---------- */
@@ -159,133 +158,29 @@
     return el - tab(LINE, az);
   }
 
-  /* ---------- kapsels ---------- */
-  /* cut: laagste punt bij lengte 0 en 1. layer: hoeveel hoger de bovenste lagen eindigen. shell: dikte. tip: + naar binnen, - naar buiten. */
-  var CUTS = {
-    lang: { cut: [5.35, 3.35], layer: .12, face: .1, shell: [.04, .1], tip: .05, part: "mid" },
-    lagen: { cut: [5.2, 3.35], layer: 1.3, face: 1.1, shell: [.06, .2], tip: -.13, part: "side" },
-    bob: { cut: [6.02, 5.28], layer: .06, face: -.14, shell: [.06, .19], tip: .13, part: "side", tilt: .16 },
-    shag: { cut: [5.62, 4.15], layer: 1.7, face: .9, shell: [.07, .25], tip: -.1, part: "mid", rough: 1 },
-    pixie: { short: [.3, .75], shell: [.02, .1], tip: 0, part: "side", rough: 1.6 },
-    rond: { ball: [.4, 1.1], shell: [.3, .55], tip: 0, part: "none", rough: .5 }
-  };
-
-  function grow(g, st, F, out, o) {
-    var p = [g.p[0], g.p[1], g.p[2]], n = g.n, h = g.h, side = g.side, dir, pts = [[p[0], p[1], p[2]]], hang = false, s = 0, ds = .085, i, k, f;
-    var frontTop = ss(.35, .95, p[2]) * ss(.25, .6, n[1] + n[2] * .3);
-    var shell = mix(st.shell[0], st.shell[1], h) * (1 + (st.vol || 0));
-    /* kamrichting op de hoofdhuid */
-    var px = st.partX * ss(-.2, .5, p[2]), cr = norm([mix(p[0], side * (Math.abs(p[0] - px) + .16), ss(-.25, .25, p[2])), 0, p[2] - .22]);
-    var low = ss(.75, .3, h), comb = [mix(cr[0], side, frontTop * .85) * (1 - .75 * low), -.15 - low, mix(cr[2], -.18, frontTop * .85) * (1 - .75 * low)];
-    if (st.part === "none") comb = [n[0], n[1] * .6, n[2]];
-    var fr = g.fringe;
-    if (fr === 1) comb = [p[0] * .25, -.1, 1];
-    if (fr === 2) comb = [side * .75, -.1, .75];
-    if (st.short) comb = [mix(cr[0], side * 1.1, frontTop), -.35, mix(cr[2], .4, frontTop)];
-    comb = norm(comb);
-    k = fr === 1 ? .8 : .42 * (1 - .8 * low); dir = norm([n[0] * k + comb[0], n[1] * k + comb[1], n[2] * k + comb[2]]);
-    var endY, max = 9;
-    if (fr === 1) { endY = 6.9 + Math.abs(p[0]) * .02 - Math.abs(g.p[0]) * .16; }
-    else if (fr === 2) { endY = mix(6.62, 6.1, ss(.0, .42, Math.abs(p[0]))); }
-    else if (st.short) { endY = -9; max = mix(.3, 1, ss(.38, .9, h)) * mix(st.short[0], st.short[1], st.len) * mix(1, .95, frontTop) * (.7 + .6 * g.r); }
-    else if (st.ball) { endY = -9; max = mix(st.ball[0], st.ball[1], st.len) * mix(.5, 1, ss(-.75, .55, n[1])) * mix(.4, 1, ss(0, 26, hairline(p[0], p[1], p[2]))); }
-    else {
-      var cut = mix(st.cut[0], st.cut[1], st.len);
-      endY = cut + st.layer * Math.pow(h, 1.4) * (.55 + .45 * st.len) + st.face * ss(.2, 1.1, p[2]) * (.5 + .5 * st.len) + (st.tilt || 0) * -(p[2] - .3);
-    }
-    endY += (g.r - .5) * (.05 + .16 * (st.rough || 0) + .05 * st.layer);
-    for (i = 0; i < 90; i++) {
-      k = ss(.0, .5 + (fr || st.ball ? 0 : 1.3 * Math.max(0, .34 - g.p[0] * side) * frontTop), s);
-      var gx = mix(comb[0], 0, k), gy = mix(comb[1], -1, k), gz = mix(comb[2], 0, k), m = .42;
-      if (st.ball) { gx = n[0]; gy = n[1] - .1 * s + .45 * ss(.4, 1, n[2]); gz = n[2]; }
-      dir = norm([mix(dir[0], gx, m), mix(dir[1], gy, m), mix(dir[2], gz, m)]);
-      var q = [p[0] + dir[0] * ds, p[1] + dir[1] * ds, p[2] + dir[2] * ds];
-      if (!st.ball) {
-        var want = .012 + (fr ? .06 + (st.vol || 0) * .03 : shell) * ss(0, fr ? .4 : .85, s);
-        f = F.sample(q); if (!fr) want *= 1 - .5 * ss(.6, .97, f[1]);
-        if (f[3] < want) { var push = want - f[3]; q[0] += f[0] * push; q[1] += f[1] * push; q[2] += f[2] * push; }
-        /* haar ligt tegen het hoofd aan tot onder het oor en valt dan vrij */
-        else if (q[1] > 5.8 && f[3] < .6) { push = (f[3] - want) * .5 * (st.short ? ss(5.8, 6.05, q[1]) : ss(6.3, 6.85, q[1])) * (1 - .55 * Math.min(1, st.vol || 0)); q[0] -= f[0] * push; q[1] -= f[1] * push; q[2] -= f[2] * push; }
-        /* het gezicht vrij houden */
-        if (fr !== 1 && !st.short) {
-          var open = fr === 2 ? tab([[6.0, .72], [6.45, .66], [6.8, .42], [7.05, .16], [7.3, 0]], q[1]) : tab([[5.3, .46], [5.7, .5], [6.1, .56], [6.6, .61], [6.95, .53], [7.2, .33], [7.42, .1], [7.6, 0]], q[1]);
-          var zf = ss(.45, .8, q[2]);
-          if (q[0] * side < open) q[0] = mix(q[0], side * open, zf * .55);
-          if (q[1] < 7.2 && q[2] > .66 && !fr) q[2] = mix(q[2], .66, .4 * ss(7.2, 6.7, q[1]));
-        }
-      }
-      dir = norm([q[0] - p[0], q[1] - p[1], q[2] - p[2]]);
-      p = [p[0] + dir[0] * ds, p[1] + dir[1] * ds, p[2] + dir[2] * ds];
-      s += ds; pts.push([p[0], p[1], p[2]]);
-      if (p[1] < endY || s > max) break;
-      /* onder de kin hangt lang haar recht naar beneden: vooraan over de borst, achteraan over de rug */
-      if (st.down && !fr && p[1] < 6.12) {
-        var y0 = p[1], hx = p[0], hz = p[2], fw = g.fw, off = .03 + shell * .5 + h * .05, xl = fw > 0 ? .4 + .56 * ss(1.15, .3, g.p[2]) : .98, sg = hx < 0 ? -1 : 1;
-        var xt = fw > 0 ? sg * mix(xl, Math.abs(hx), .25) : clamp(hx * 1.12, -xl, xl), zt = fw > 0 ? .86 + off : -.66 - off;
-        for (var y = y0 - ds; y > endY - ds; y -= ds) {
-          var e = ss(y0, 4.95, y), x = mix(hx, xt, e), z = mix(hz, zt, ss(y0, 5.05, y)), A = tab(CAPA, y), B = tab(CAPB, y), Z = tab(CAPZ, y), ra = x / A;
-          if (Math.abs(ra) < 1) { var su = B * Math.sqrt(1 - ra * ra); z = fw > 0 ? Math.max(z, Z + su + off) : Math.min(z, Z - su - off); }
-          pts.push([x, y, z]); s += ds;
-        }
-        hang = true; break;
-      }
-    }
-    /* punten naar binnen of naar buiten */
-    if (st.tip) {
-      for (i = 0; i < pts.length; i++) {
-        var a = s - i * ds, w = Math.pow(ss(.75, 0, a), 1.4) * st.tip * (fr ? .3 : 1);
-        f = F.sample(pts[i]); pts[i] = [pts[i][0] - f[0] * w, pts[i][1] + Math.abs(w) * .25, pts[i][2] - f[2] * w];
-      }
-    }
-    /* gladstrijken en gelijk verdelen */
-    var c, rounds = st.ball || fr ? 2 : 9;
-    for (k = 0; k < rounds; k++) for (i = 1; i < pts.length - 1; i++) {
-      for (c = 0; c < 3; c++) pts[i][c] = (pts[i - 1][c] + pts[i][c] * 2 + pts[i + 1][c]) / 4;
-      if (k > 1 && k < 8 && !st.ball && !(hang && pts[i][1] < 6.1)) { var wn = .012 + shell * ss(0, .85, i * ds); f = F.sample(pts[i]); if (f[3] < wn) for (c = 0; c < 3; c++) pts[i][c] += f[c] * (wn - f[3]); }
-    }
-    for (i = 0; i < PT; i++) {
-      var t = i / (PT - 1) * (pts.length - 1), a0 = Math.min(pts.length - 2, t | 0), u = t - a0; if (pts.length < 2) { a0 = 0; u = 0; }
-      for (c = 0; c < 3; c++) out[o + i * 4 + c] = mix(pts[a0][c], pts[Math.min(pts.length - 1, a0 + 1)][c], u);
-      out[o + i * 4 + 3] = s;
-    }
-  }
-
   /* ---------- shaders ---------- */
   var HEAD = "#version 300 es\nprecision highp float;precision highp sampler3D;precision highp sampler2D;\n";
   var HAIRV = HEAD + [
-    "in vec2 aV;in vec3 iP;in vec3 iN;in vec3 iG;in vec3 iW;in vec4 iR;",
-    "uniform sampler2D uGd;uniform sampler3D uF;uniform mat4 uVP;uniform vec3 uEye;uniform float uOrtho,uWd,uGrow,uLag,uTime;",
-    "uniform vec4 uWave;", /* amp, slagen per dm, krul (0 = golf, 1 = spiraal), pluis */
-    "uniform vec3 uCl;uniform float uBall;", /* klit, dikte, lengtevariatie */
-    "out vec3 vP,vT,vN;out vec4 vR;out vec3 vC;out vec2 vU;out float vL;flat out float vCl;",
+    "in vec3 aP;in vec4 aN;in vec4 aD;in vec2 aU;in vec2 aX;",
+    "uniform sampler3D uF;uniform mat4 uVP;uniform vec3 uEye;uniform float uOrtho,uLag,uFlip,uUv,uIn;uniform vec4 uG,uW;",
+    /* uG: verlengen, draaipunt, volume, gladde vorm | uW: slag, slagen per dm, - , onderkant */
+    "out vec3 vP,vN,vT,vO;out vec2 vU;out vec4 vX;",
     "const vec3 M=vec3(-2.8,2.5,-2.3),S=vec3(5.6,6.2,5.0);",
-    "vec4 gd(float g,float t){float x=t*" + (PT - 1) + ".0;float a=min(floor(x)," + (PT - 2) + ".0);return mix(texelFetch(uGd,ivec2(int(a),int(g)),0),texelFetch(uGd,ivec2(int(a)+1,int(g)),0),x-a);}",
-    "float h1(float n){return fract(sin(n*127.1)*43758.5453);}",
-    "vec3 bx,by;float len;",
-    "vec3 at(float t){",
-    "  vec4 a=gd(iG.x,t),b=gd(iG.y,t),c=gd(iG.z,t);len=dot(iW,vec3(a.w,b.w,c.w));",
-    "  vec3 a0=gd(iG.x,0.).xyz,d=iW.x*(a.xyz-a0)+iW.y*(b.xyz-gd(iG.y,0.).xyz)+iW.z*(c.xyz-gd(iG.z,0.).xyz);",
-    "  vec3 p=iP+d;float s=t*len;",
-    "  vec3 cp=a.xyz+(iP-a0)*mix(.35,.12,uWave.z)+(iR.xyz-.5)*.05;",
-    "  p=mix(p,cp,uCl.x*smoothstep(mix(.05,.3,uWave.z*uBall),mix(1.8,mix(.7,1.4,uBall),uWave.z),s)*(.55+.45*iR.w));",
-    "  p+=iN*(iR.z*uCl.y*smoothstep(0.,.35,s));",
-    "  float ph=mix(iP.x*2.2+iP.z*1.4+(h1(iG.x)-.5)*.5,h1(iG.x)*6.283,uWave.z)+(iR.x-.5)*.45;float fr=uWave.y*mix(1.,.8+.4*h1(iG.x+9.),uWave.z);",
-    "  float env=smoothstep(mix(.12,.45,uWave.z*uBall),mix(1.1,1.5,uWave.z*uBall),s);float w=s*fr*6.283+ph;",
-    "  float am=uWave.x*env*(.75+.5*iR.y);",
-    "  p+=am*(bx*cos(w)+by*sin(w)*mix(.35,1.,uWave.z));",
-    "  p+=(bx*sin(s*7.+iR.x*40.)+by*cos(s*6.+iR.y*40.))*(.006+.045*uWave.w)*smoothstep(0.,.8,s)*(.4+1.6*iR.w*iR.w*iR.w);",
-    "  float an=uLag*t*t*min(len,3.)*.35;float cs=cos(an),sn=sin(an);p.xz=vec2(cs*p.x+sn*p.z,cs*p.z-sn*p.x);",
-    "  vec4 f=texture(uF,(p-M)/S);float mn=.02+.07*iR.z*smoothstep(0.,.3,s);float sd=f.w-.5;if(sd<mn)p+=normalize(f.xyz*2.-1.)*(mn-sd);f=texture(uF,(p-M)/S);sd=f.w-.5;if(sd<mn)p+=normalize(f.xyz*2.-1.)*(mn-sd);",
-    "  return p;}",
+    "vec4 fld(vec3 p){vec4 f=texture(uF,(p-M)/S);vec3 q=clamp(p,M+.05,M+S-.05);float o=length(p-q);return vec4(normalize(f.xyz*2.-1.),f.w-.5+o);}",
     "void main(){",
-    "  vec3 gn=normalize(gd(iG.x,0.).xyz-vec3(0.,6.72,.38));bx=normalize(cross(gn,vec3(.13,1.,.21)));by=normalize(cross(bx,vec3(0.,-1.,0.)+gn*.35));",
-    "  float lv=1.-uCl.z*iR.x*iR.x;float t=aV.y*uGrow*lv;",
-    "  vec3 p=at(t),q=at(min(t+.02,1.02));if(aV.y>.985)q=p+(p-at(t-.02));",
-    "  vec3 T=normalize(q-p+vec3(0.,-1e-5,0.));vec3 V=uOrtho>.5?uEye:normalize(uEye-p);",
-    "  float w=uWd*(.7+.6*iR.y)*mix(1.,.62,smoothstep(.75,1.,aV.y))*smoothstep(-.012,.07,aV.y);",
-    "  vec3 X=normalize(cross(T,V));vec3 e=p+X*aV.x*w;",
-    "  vec4 f=texture(uF,(p-M)/S);vN=normalize(normalize(f.xyz*2.-1.)+iN*.2+X*aV.x*.12);",
-    "  vP=e;vT=T;vR=iR;vU=aV;vC=iP;vL=t*len;vCl=iG.x;gl_Position=uVP*vec4(e,1.);}"
+    "  vec3 p=aP*vec3(6.)+vec3(0.,4.,0.),N=normalize(aN.xyz),T=normalize(aD.xyz);float g=aD.w*5.,ao=aN.w;vO=p;",
+    "  vec4 f=fld(p);float d0=max(0.,f.w);",
+    /* volume: verder van of dichter bij de hoofdhuid */
+    "  p+=f.xyz*uG.z*(uG.z>0.?smoothstep(.0,.5,g)*(.35+.65*smoothstep(5.,7.2,p.y)):d0*.8*smoothstep(4.9,6.2,p.y));",
+    /* langer: onder het draaipunt uitrekken */
+    "  p.y=min(p.y,uG.y+(p.y-uG.y)*mix(1.,uG.x,smoothstep(0.,.35,uG.y-p.y)));",
+    /* slag */
+    "  if(uW.x>.0){vec3 B=normalize(cross(N,T));float ph=p.y*uW.y*6.283+p.x*2.2+p.z*1.6+aX.x*2.5;float e=smoothstep(.25,1.25,g);p+=(B*sin(ph)+N*cos(ph)*.55)*uW.x*e;T=normalize(T-B*cos(ph)*uW.x*uW.y*4.5*e*sign(T.y+.0001)*-1.);}",
+    /* niet door hoofd of schouders */
+    "  float mn=mix(.012,.02+.09*ao,smoothstep(5.6,5.1,p.y));f=fld(p);if(f.w<mn)p+=f.xyz*(mn-f.w);f=fld(p);if(f.w<mn)p+=f.xyz*(mn-f.w);",
+    "  float an=uLag*smoothstep(6.6,3.6,p.y)*.5;float cs=cos(an),sn=sin(an);p.xz=vec2(cs*p.x+sn*p.z,cs*p.z-sn*p.x);",
+    "  p.x*=uFlip;N.x*=uFlip;T.x*=uFlip;",
+    "  vP=p;vN=N;vT=T;vU=vec2(aU.x,1.-aU.y/1.)*1.;vU=aU*uUv;vU.y=1.-vU.y;vX=vec4(aX.x,aX.y,ao,g);gl_Position=uVP*vec4(p,1.);}"
   ].join("\n");
   var SHADE = [
     "uniform mat4 uLVP;uniform sampler2D uSh;uniform vec3 uL,uEye;uniform float uLR;",
@@ -294,48 +189,54 @@
     "vec3 cv(vec3 c){return c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);}",
     "vec3 tone(vec3 c){float m=max(c.r,max(c.g,c.b))+1e-4;float t=cv(vec3(m)).x;vec3 a=c*(t/m),b=cv(c);return pow(clamp(mix(b,a,.4),0.,1.),vec3(1./2.2));}"
   ].join("\n");
-  var HAIRF = HEAD + SHADE + [
-    "in vec3 vP,vT,vN;in vec4 vR;in vec3 vC;in vec2 vU;in float vL;flat in float vCl;out vec4 o;",
-    "uniform vec3 uA,uB;uniform vec4 uTk;uniform vec4 uZn;uniform vec2 uRt;uniform float uGrow;",
-    /* uTk: techniek, begin, sterkte, - | uZn: voor, zij, achter | uRt: donkere wortel, lengte */
+  var CUT = [
+    "in vec3 vP,vN,vT,vO;in vec2 vU;in vec4 vX;uniform sampler2D uTx;uniform vec4 uC;uniform float uIn;",
+    /* uC: snijlijn, rafel, aan */
     "float h1(float n){return fract(sin(n*91.7)*47453.5453);}",
+    "float tri(float x){return 1.-abs(fract(x)*2.-1.);}",
+    "float alpha(vec4 t,float j){float a=t.a;if(uC.z>.5){float d=vO.y-uC.x-(j-.25)*uC.y;a*=smoothstep(-.02,uC.y*.55+.02,d+ (t.r-.5)*uC.y*.5);}",
+    "  if(uIn<1.){float n=t.r*.45+.55*h1(floor(vU.x*70.)+floor(vU.y*9.)*13.);a*=smoothstep(n-.18,n+.02,uIn*1.2);}return a;}"
+  ].join("\n");
+  var HAIRF = HEAD + SHADE + "\n" + CUT + "\n" + [
+    "out vec4 o;uniform vec3 uA,uB;uniform vec4 uTk,uZn,uSt;uniform vec2 uRt,uY;uniform float uPass;",
+    /* uTk: techniek, begin, sterkte, kaartrand | uZn: voor, zij, achter, spiegel | uRt: donkere wortel, lengte | uY: onder- en bovenkant | uSt: contrast, glans, langs lok, - */
     "void main(){",
-    "  float K=5.,x=(vU.x*.5+.5)*K,id=floor(x);float f=abs(fract(x)-.5)*2.;float fw=fwidth(x);",
-    "  float al=mix(smoothstep(1.02,.62-.0*vU.y,f),.9,smoothstep(.35,.9,fw));float en=1.-.34*h1(id*1.7+vR.x*77.)*(.3+.7*h1(id+vR.y*31.));al*=1.-smoothstep(en-.07,en,vU.y);",
-    "  if(al<.12)discard;",
-    "  float r=h1(id*3.1+vR.x*311.),r2=h1(vCl*1.7+floor(vR.y*3.));",
-    "  float t=vU.y*uGrow;float ta=min(t,vL/uTk.w);",
-    /* zones */
-    "  float az=abs(atan(vC.x,vC.z-.3));float zf=smoothstep(1.35,.95,az),zb=smoothstep(1.75,2.15,az),zs=clamp(1.-zf-zb,0.,1.);",
+    "  vec4 tx=texture(uTx,vU);float D=tx.r,cid=floor(vX.x*255.+.5),r0=h1(cid*.37+1.),j=tri(tx.b+h1(cid*.53)),fo=tri(tx.g+r0);float a=alpha(tx,j);",
+    "  vec3 V=normalize(uEye-vP),N=normalize(vN),T=normalize(vT),L=uL;",
+    "  vec3 gn=normalize(cross(dFdx(vP),dFdy(vP)));a*=mix(1.,smoothstep(.02,.3,abs(dot(gn,V))),uTk.w);",
+    "  if(uPass<.5){float w=max(fwidth(a),.02);a=clamp((a-.5)/w+.5,0.,1.);if(a<.3)discard;}else{a=smoothstep(.16,.62,a);if(a<.02)discard;}",
+    "  float r=j,r2=r0;",
+    /* plaats langs de lok: 0 = wortel, 1 = punt */
+    "  float th=clamp((uY.y-vO.y)/(uY.y-uY.x),0.,1.),t=mix(th,vX.y,uSt.z);",
+    "  float az=abs(atan(vP.x,vP.z-.3));float zf=smoothstep(1.35,.95,az),zb=smoothstep(1.75,2.15,az),zs=clamp(1.-zf-zb,0.,1.);",
     "  float z=clamp(zf*uZn.x+zs*uZn.y+zb*uZn.z,0.,1.);",
+    "  float s1r=fo;",
     "  float k=0.,st=uTk.y;",
     "  if(uTk.x<.5)k=0.;",
-    "  else if(uTk.x<1.5){float j=(r2-.5)*.42+(vR.w-.5)*.12+(r-.5)*.16;k=smoothstep(st+j-.14,st+j+.46,ta)*(.35+.65*smoothstep(.25,.6,h1(vCl*5.3+floor(vR.w*4.))+.35*smoothstep(.5,1.,ta)));}", /* balayage */
-    "  else if(uTk.x<2.5){k=smoothstep(st+(r-.5)*.06-.1,st+(r-.5)*.06+.14,ta);}", /* ombré */
-    "  else if(uTk.x<3.5){float sa=atan(vC.x,vC.z-.3)*7.5+vC.y*1.3,sf=abs(fract(sa)-.5)*2.;float sel=h1(floor(sa)*3.7+floor(vC.y*2.6)*1.9);k=max(smoothstep(.95,.55,sf+(r-.5)*.5)*step(.34,sel),step(.9,h1(vR.w*9.+vCl)))*smoothstep(.0,.08,t)*.85;}", /* highlights */
-    "  else {float m=smoothstep(.62,.5,az)*smoothstep(6.75,6.95,vC.y);k=m*smoothstep(0.,.08,t);}", /* rond het gezicht */
+    "  else if(uTk.x<1.5){float jj=(s1r-.5)*.36+(r-.5)*.16+(D-.5)*.08;k=smoothstep(st+jj-.12,st+jj+.42,t)*(.55+.45*smoothstep(.15,.6,s1r*.8+r*.3+.3*smoothstep(.5,1.,t)));}",
+    "  else if(uTk.x<2.5){float jj=(r-.5)*.1+(D-.5)*.08;k=smoothstep(st+jj-.12,st+jj+.16,t);}",
+    "  else if(uTk.x<3.5){float foil=smoothstep(.60,.84,fo+(r-.5)*.34),fijn=smoothstep(.74,.95,r)*.5;k=max(foil*(.75+.25*r),fijn)*smoothstep(.0,.16,vX.w)*(.75+.25*smoothstep(.0,.6,t));}",
+    "  else {float m=smoothstep(.74,.5,az+(r-.5)*.12)*smoothstep(-.1,.25,vP.z);k=m*smoothstep(.02,.14,vX.w);}",
     "  k*=uTk.z*(uTk.x>3.5?1.:z);",
     "  vec3 base=mix(sqrt(uA),sqrt(uB),clamp(k,0.,1.));base*=base;",
-    "  base=mix(base,uA*.1+vec3(.004,.002,.001),uRt.x*(1.-smoothstep(.3*uRt.y,uRt.y*(.85+.3*r),vL)));",
-    "  base*=(.72+.56*r)*(.86+.28*r2);",
-    "  vec3 V=normalize(uEye-vP),T=normalize(vT),N=normalize(vN),L=uL;",
-    "  float tl=dot(T,L),sl=sqrt(max(0.,1.-tl*tl));float wr=clamp(dot(N,L)*.62+.38,0.,1.);",
-    "  float sh=shd(vP,3.4,.035);float ao=mix(.5,1.,vR.z)*mix(.55,1.,smoothstep(0.,.5,vL));",
-    "  float dif=sl*wr;",
-    "  vec3 H=normalize(L+V);float j=(r-.5)*.3;vec3 T1=normalize(T+N*(-.09+j)),T2=normalize(T+N*(.11+j));",
-    "  float a1=dot(T1,H),a2=dot(T2,H);float s1=pow(max(0.,1.-a1*a1),70.),s2=pow(max(0.,1.-a2*a2),11.);",
-    "  float lum=dot(base,vec3(.3,.6,.1));base=mix(vec3(lum),base,mix(.7,.84,smoothstep(.05,.25,lum)))*mix(.78,.42,smoothstep(.012,.14,lum));",
-    "  vec3 key=vec3(3.1,2.95,2.75),c=base*dif*key*sh*.56;",
-    "  c+=(vec3(.034,.027,.021)+base*.35)*s1*wr*sh*2.6+(base*.8+.003)*s2*wr*sh*1.2;",
-    /* tegenlicht en omgeving */
+    "  base=mix(base,uA*.12+vec3(.004,.002,.001),uRt.x*(1.-smoothstep(.25*uRt.y,uRt.y*(.9+.3*r),vX.w)));",
+    "  float dt=clamp(.5+(D-.5)*uSt.x,0.,1.),lt=smoothstep(.04,.42,dot(base,vec3(.3,.6,.1)));base*=mix(mix(.26,.60,lt),mix(1.62,1.24,lt),dt*dt*(3.-2.*dt))*(.88+.24*r2);",
+    "  float ndl=dot(N,L),tl=dot(T,L),sl=sqrt(max(0.,1.-tl*tl));float wr=clamp(ndl*.6+.4,0.,1.);",
+    "  float sh=shd(vP,3.6,.05);float ao=mix(.2,1.,vX.z)*mix(.6,1.,smoothstep(-.05,.25,vX.w+vX.z*.25));",
+    "  vec3 H=normalize(L+V);float jt=(dt-.5)*.34+(r-.5)*.1;vec3 T1=normalize(T+N*(-.10+jt)),T2=normalize(T+N*(.12+jt));",
+    "  float a1=dot(T1,H),a2=dot(T2,H);float s1=pow(max(0.,1.-a1*a1),110.),s2=pow(max(0.,1.-a2*a2),16.);",
+    "  float lum=dot(base,vec3(.3,.6,.1));base=mix(vec3(lum),base,mix(.94,.80,smoothstep(.10,.42,lum)))*mix(.80,.50,smoothstep(.012,.16,lum));",
+    "  vec3 key=vec3(3.1,2.9,2.6),c=base*sl*wr*key*sh*mix(.6,1.,ao)*.56;",
+    "  float lit=smoothstep(.0,.55,ndl)*sh*ao*uSt.y*(.2+1.6*dt);c+=((vec3(.017,.014,.011)+base*.62)*s1*2.9+(base*1.1+.0015)*s2*1.25)*lit;",
     "  vec3 L2=normalize(cross(vec3(0.,1.,0.),V)*-.75+vec3(0.,.45,0.)-V*.55);vec3 H2=normalize(L2+V);float b2=dot(T1,H2);",
-    "  c+=(base*.9+.012)*pow(max(0.,1.-b2*b2),16.)*clamp(dot(N,L2)*.7+.3,0.,1.)*.9*ao;",
-    "  c+=base*mix(vec3(.30,.27,.25),vec3(.62,.66,.74),N.y*.5+.5)*ao*.95;",
-    "  o=vec4(tone(c),al);}"
+    "  c+=(base*.95+.003)*pow(max(0.,1.-b2*b2),18.)*clamp(dot(N,L2)*.7+.3,0.,1.)*.85*ao*uSt.y;",
+    "  c+=base*mix(vec3(.31,.27,.235),vec3(.64,.61,.57),N.y*.5+.5)*ao*mix(.82,1.2,smoothstep(.05,.3,lum));",
+    "  o=vec4(tone(c),a);}"
   ].join("\n");
+  var HAIRD = HEAD + CUT + "\nvoid main(){vec4 t=texture(uTx,vU);if(alpha(t,t.b)<.45)discard;}";
   var SKINV = HEAD + "in vec4 aP;in vec3 aN;in vec2 aM;uniform mat4 uVP;uniform float uEar;out vec3 vP,vN;out vec2 vM;out float vLip;void main(){vP=aP.xyz;float el=mix(.695,.74,smoothstep(6.,6.4,vP.y));if(aM.x<.5&&abs(vP.x)>el&&vP.y<6.98&&vP.y>5.98)vP.x=sign(vP.x)*(el+(abs(vP.x)-el)*uEar);vN=aN;vM=aM;vLip=aP.w;gl_Position=uVP*vec4(vP,1.);}";
   var SKINF = HEAD + SHADE + [
-    "in vec3 vP,vN;in vec2 vM;in float vLip;out vec4 o;uniform vec3 uSkin,uA,uCape;uniform float uBald;",
+    "in vec3 vP,vN;in vec2 vM;in float vLip;out vec4 o;uniform vec3 uSkin,uA,uCape;uniform float uBald,uFlip;uniform sampler2D uCov;",
     "float n3(vec3 p){return fract(sin(dot(floor(p),vec3(12.98,78.23,37.71)))*43758.5453);}",
     "void main(){if(vM.x<.5&&vP.y<5.4-.14*vP.z)discard;vec3 N=normalize(vN),V=normalize(uEye-vP),L=uL;if(dot(N,V)<0.)N=-N;",
     "  float sh=shd(vP,vM.x>.5?4.5:3.,.05);float nl=dot(N,L);vec3 key=vec3(2.5,2.36,2.2),c;",
@@ -349,7 +250,8 @@
     "    float ck=exp(-14.*(pow(abs(vP.x)-.44,2.)+pow(vP.y-6.28,2.)))*smoothstep(.7,1.,vP.z);b=mix(b,b*vec3(1.08,.78,.74),ck*.42);", /* wangen */
     "    float lid=exp(-60.*(pow((abs(vP.x)-.31)*.62,2.)+pow(vP.y-6.69,2.)))*step(1.,vP.z);b=mix(b,b*vec3(.78,.62,.6),lid*.5);",
     "    b=mix(b,b*vec3(.86,.47,.47)+vec3(.03,.0,.0),smoothstep(.12,.42,vLip)*.85);",
-    "    float sc=smoothstep(-1.5,5.,hl+(g-.5)*4.)*uBald;b=mix(b,b*.5+uA*.12,sc);",
+    "    vec3 cd=normalize(vec3(vP.x*uFlip,vP.y,vP.z)-vec3(0.,6.72,.38));float cv=texture(uCov,vec2(atan(cd.x,cd.z)/6.2832+.5,asin(cd.y)/3.1416+.5)).r;",
+    "    float sc=smoothstep(-.5,6.,hl+(g-.5)*1.2)*smoothstep(.2,.75,cv)*smoothstep(5.85,6.1,vP.y)*uBald;b=mix(b,uA*(.34+.2*n3(vP*vec3(70.,18.,70.)))+vec3(.003,.002,.0015),sc*.97);",
     "    vec3 wr=clamp((vec3(nl)+vec3(.40,.29,.24))/(1.+vec3(.40,.29,.24)),0.,1.);",
     "    vec3 st=mix(vec3(sh),vec3(sqrt(sh),sh,sh),.3);",
     "    c=b*wr*key*st*.6+b*amb*.88;",
@@ -364,11 +266,51 @@
   var BGF = HEAD + "in vec2 u;out vec4 o;uniform vec3 uTop,uBot;void main(){float d=length((u-vec2(.5,.62))*vec2(1.,.9));vec3 c=mix(uTop,uBot,smoothstep(.1,.85,d));o=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)/255.,1.);}";
   var DEPF = HEAD + "void main(){}";
 
+  /* ---------- kapselbestand uitpakken ---------- */
+  function unpack(ab) {
+    var d = new DataView(ab); if (d.getUint32(0, true) !== 0x3150414b) throw new Error("kapsel");
+    var n = d.getUint32(4, true), ni = d.getUint32(8, true), o = 24, V = new Uint8Array(ab, o, n * 20);
+    var cov = new Uint8Array(ab, o + n * 20, 64 * 48), io = o + n * 20 + 3072, I = n > 65535 ? new Uint32Array(ab.slice(io, io + ni * 4)) : new Uint32Array(new Uint16Array(ab.slice(io, io + ni * 2)));
+    var P = new Float32Array(n * 3); for (var i = 0; i < n; i++) { var q = o + i * 20; P[i * 3] = d.getInt16(q, true) / 32767 * 6; P[i * 3 + 1] = d.getInt16(q + 2, true) / 32767 * 6 + 4; P[i * 3 + 2] = d.getInt16(q + 4, true) / 32767 * 6; }
+    return { n: n, uv: d.getFloat32(12, true), lo: d.getFloat32(16, true), hi: d.getFloat32(20, true), V: V, cov: cov, I: I, P: P };
+  }
+
+  /* één keer verfijnen (Loop), zodat de omtrek rond is in plaats van hoekig */
+  function finer(h) {
+    var n = h.n, I = h.I, P = h.P, V = h.V, nt = I.length / 3, i, j, k, wm = new Map(), w = new Uint32Array(n), nw = 0, first = [];
+    for (i = 0; i < n; i++) { k = Math.round(P[i * 3] * 3000) + "," + Math.round(P[i * 3 + 1] * 3000) + "," + Math.round(P[i * 3 + 2] * 3000); j = wm.get(k); if (j === undefined) { j = nw++; wm.set(k, j); first.push(i); } w[i] = j; }
+    var E = new Map(), ea = [], eb = [], o1 = [], o2 = [], cnt = [], M = new Map(), ma = [], mb = [], me = [], m1 = [], m2 = [], mc = [], T = new Uint32Array(nt * 12);
+    function wed(a, b, c) { var x = Math.min(a, b), y = Math.max(a, b), q = x * nw + y, e = E.get(q); if (e === undefined) { e = ea.length; E.set(q, e); ea.push(x); eb.push(y); o1.push(c); o2.push(c); cnt.push(1); } else { o2[e] = c; cnt[e]++; } return e; }
+    function mid(a, b, c) { var e = wed(w[a], w[b], w[c]), x = Math.min(a, b), y = Math.max(a, b), q = x * n + y, m = M.get(q); if (m === undefined) { m = ma.length; M.set(q, m); ma.push(x); mb.push(y); me.push(e); m1.push(c); m2.push(c); mc.push(1); } else { m2[m] = c; mc[m]++; } return n + m; }
+    for (i = 0; i < nt; i++) { var a = I[i * 3], b = I[i * 3 + 1], c = I[i * 3 + 2], ab = mid(a, b, c), bc = mid(b, c, a), ca = mid(c, a, b); T.set([a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca], i * 12); }
+    var WP = new Float32Array(nw * 3), sum = new Float32Array(nw * 3), bs = new Float32Array(nw * 3), val = new Uint16Array(nw), bn = new Uint8Array(nw), ne = ea.length, EP = new Float32Array(ne * 3);
+    for (i = 0; i < nw; i++) for (k = 0; k < 3; k++) WP[i * 3 + k] = P[first[i] * 3 + k];
+    for (i = 0; i < ne; i++) {
+      a = ea[i]; b = eb[i]; var bd = cnt[i] !== 2; val[a]++; val[b]++; if (bd) { if (bn[a] < 9) bn[a]++; if (bn[b] < 9) bn[b]++; }
+      for (k = 0; k < 3; k++) { var A = WP[a * 3 + k], B = WP[b * 3 + k]; sum[a * 3 + k] += B; sum[b * 3 + k] += A; if (bd) { bs[a * 3 + k] += B; bs[b * 3 + k] += A; } EP[i * 3 + k] = bd ? (A + B) / 2 : (A + B) * .375 + (WP[o1[i] * 3 + k] + WP[o2[i] * 3 + k]) * .125; }
+    }
+    var NP = new Float32Array(nw * 3);
+    for (i = 0; i < nw; i++) for (k = 0; k < 3; k++) { var p = WP[i * 3 + k], v = val[i], be = v === 3 ? 3 / 16 : 3 / (8 * v); NP[i * 3 + k] = bn[i] ? (bn[i] === 2 ? p * .75 + bs[i * 3 + k] / 8 : p) : p * (1 - v * be) + sum[i * 3 + k] * be; }
+    var N = n + ma.length, V2 = new Uint8Array(N * 20), d = new DataView(V.buffer, V.byteOffset), D = new DataView(V2.buffer), P2 = new Float32Array(N * 3);
+    V2.set(V);
+    for (i = 0; i < ma.length; i++) {
+      a = ma[i] * 20; b = mb[i] * 20; c = (n + i) * 20; V2[c + 6] = V[a + 6]; V2[c + 7] = (V[a + 7] + V[b + 7]) >> 1;
+      for (k = 8; k < 16; k++) D.setInt8(c + k, (d.getInt8(a + k) + d.getInt8(b + k)) >> 1);
+      for (k = 16; k < 20; k += 2) { p = d.getUint16(a + k, true) + d.getUint16(b + k, true); D.setUint16(c + k, mc[i] === 2 ? Math.round(p * .375 + (d.getUint16(m1[i] * 20 + k, true) + d.getUint16(m2[i] * 20 + k, true)) * .125) : p >> 1, true); }
+    }
+    /* ook de textuur vloeiend laten meebuigen */
+    var us = new Float32Array(n * 2), uc = new Uint16Array(n), ub = new Uint8Array(n);
+    for (i = 0; i < ma.length; i++) { a = ma[i]; b = mb[i]; if (mc[i] !== 2) ub[a] = ub[b] = 1; uc[a]++; uc[b]++; for (k = 0; k < 2; k++) { us[a * 2 + k] += d.getUint16(b * 20 + 16 + k * 2, true); us[b * 2 + k] += d.getUint16(a * 20 + 16 + k * 2, true); } }
+    for (i = 0; i < n; i++) if (!ub[i] && uc[i]) { be = uc[i] === 3 ? 3 / 16 : 3 / (8 * uc[i]); for (k = 0; k < 2; k++) D.setUint16(i * 20 + 16 + k * 2, Math.round(d.getUint16(i * 20 + 16 + k * 2, true) * (1 - uc[i] * be) + us[i * 2 + k] * be), true); }
+    for (i = 0; i < N; i++) for (k = 0; k < 3; k++) { p = i < n ? NP[w[i] * 3 + k] : EP[me[i - n] * 3 + k]; P2[i * 3 + k] = p; D.setInt16(i * 20 + k * 2, clamp(Math.round((p - (k === 1 ? 4 : 0)) / 6 * 32767), -32767, 32767), true); }
+    h.n = N; h.V = V2; h.P = P2; h.I = T;
+  }
+
   window.Kapsel3D = function (cv, opt) {
     opt = opt || {};
     var gl = cv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
     if (!gl) return null;
-    var small = opt.small, NS = opt.strands || (small ? 9000 : 15000), i, k;
+    var small = opt.small, i, k, base = opt.base || "haar3d/";
 
     function prog(v, f, attrs) {
       var p = gl.createProgram();
@@ -379,14 +321,13 @@
       for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
       return { p: p, u: u };
     }
-    var HA = ["aV", "iP", "iN", "iG", "iW", "iR"];
-    var pHair, pHairD, pSkin, pSkinD, pLash, pBg;
+    var HA = ["aP", "aN", "aD", "aU", "aX"], pHair, pHairD, pSkin, pSkinD, pLash, pBg;
     try {
-      pHair = prog(HAIRV, HAIRF, HA); pHairD = prog(HAIRV, DEPF, HA); pSkin = prog(SKINV, SKINF, ["aP", "aN", "aM"]); pSkinD = prog(SKINV, DEPF, ["aP", "aN", "aM"]); pLash = prog(LASHV, LASHF, ["aP"]); pBg = prog(BGV, BGF, []);
+      pHair = prog(HAIRV, HAIRF, HA); pHairD = prog(HAIRV, HAIRD, HA); pSkin = prog(SKINV, SKINF, ["aP", "aN", "aM"]); pSkinD = prog(SKINV, DEPF, ["aP", "aN", "aM"]); pLash = prog(LASHV, LASHF, ["aP"]); pBg = prog(BGV, BGF, []);
     } catch (e) { if (window.console) console.error(e); return null; }
 
     function buf(data, type) { var b = gl.createBuffer(); gl.bindBuffer(type || gl.ARRAY_BUFFER, b); gl.bufferData(type || gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; }
-    function attr(i, n, b, div) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); if (div) gl.vertexAttribDivisor(i, 1); }
+    function attr(i, n, b) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }
 
     /* hoofd + mantel in één net */
     var M = decode(), HN = normals(M.P, M.I, 4), nh = M.P.length / 4, K = cape(), nk = K.P.length / 4;
@@ -416,41 +357,7 @@
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, GX, GY, GZ, 0, gl.RGBA, gl.UNSIGNED_BYTE, F.tex);
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]].forEach(function (a) { gl.texParameteri(gl.TEXTURE_3D, a[0], a[1]); });
 
-    /* wortels op de hoofdhuid */
-    var R = rng(11), tri = [], cum = [], tot = 0;
-    for (i = 0; i < M.I.length; i += 3) {
-      var a = M.I[i], b = M.I[i + 1], c = M.I[i + 2]; if (HL[a] < -2 && HL[b] < -2 && HL[c] < -2) continue;
-      var x = cross([M.P[b * 4] - M.P[a * 4], M.P[b * 4 + 1] - M.P[a * 4 + 1], M.P[b * 4 + 2] - M.P[a * 4 + 2]], [M.P[c * 4] - M.P[a * 4], M.P[c * 4 + 1] - M.P[a * 4 + 1], M.P[c * 4 + 2] - M.P[a * 4 + 2]]);
-      tot += Math.sqrt(dot(x, x)) / 2; tri.push(i); cum.push(tot);
-    }
-    function pick() {
-      for (;;) {
-        var r = R() * tot, lo = 0, hi = cum.length - 1; while (lo < hi) { var m = lo + hi >> 1; if (cum[m] < r) lo = m + 1; else hi = m; }
-        var t = tri[lo], u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
-        var a = M.I[t], b = M.I[t + 1], c = M.I[t + 2], w = 1 - u - v, hl = HL[a] * w + HL[b] * u + HL[c] * v;
-        if (hl < 0 || (hl < 4 && R() > hl / 4 + .25)) continue;
-        var p = [0, 1, 2].map(function (k) { return M.P[a * 4 + k] * w + M.P[b * 4 + k] * u + M.P[c * 4 + k] * v; });
-        var n = norm([0, 1, 2].map(function (k) { return HN[a * 3 + k] * w + HN[b * 3 + k] * u + HN[c * 3 + k] * v; }));
-        return { p: p, n: n };
-      }
-    }
-    var cand = []; for (i = 0; i < 3200; i++) cand.push(pick());
-    var guides = [], far = new Float32Array(cand.length).fill(1e9), nx = 0;
-    for (i = 0; i < G; i++) {
-      var g = cand[nx]; g.r = R(); g.h = clamp((g.p[1] - 5.95) / 1.75, 0, 1); guides.push(g); var bd = -1;
-      for (k = 0; k < cand.length; k++) { var q = cand[k].p, d = (q[0] - g.p[0]) * (q[0] - g.p[0]) + (q[1] - g.p[1]) * (q[1] - g.p[1]) + (q[2] - g.p[2]) * (q[2] - g.p[2]); if (d < far[k]) far[k] = d; if (far[k] > bd) { bd = far[k]; nx = k; } }
-    }
-    var iP = new Float32Array(NS * 3), iN = new Float32Array(NS * 3), iG = new Float32Array(NS * 3), iW = new Float32Array(NS * 3), iR = new Float32Array(NS * 4), near = new Uint16Array(NS * 14);
-    for (i = 0; i < NS; i++) {
-      var s = pick(), dd = [];
-      for (k = 0; k < 3; k++) { iP[i * 3 + k] = s.p[k]; iN[i * 3 + k] = s.n[k]; } for (k = 0; k < 4; k++) iR[i * 4 + k] = R();
-      for (k = 0; k < G; k++) { var gp = guides[k].p, e = (gp[0] - s.p[0]) * (gp[0] - s.p[0]) + (gp[1] - s.p[1]) * (gp[1] - s.p[1]) + (gp[2] - s.p[2]) * (gp[2] - s.p[2]); if (dd.length < 14 || e < dd[13][0]) { var j = dd.length; while (j > 0 && dd[j - 1][0] > e) j--; dd.splice(j, 0, [e, k]); if (dd.length > 14) dd.pop(); } }
-      for (k = 0; k < 14; k++) near[i * 14 + k] = dd[k][1];
-    }
-    var strip = []; for (i = 0; i <= SEG; i++) strip.push(-1, i / SEG, 1, i / SEG);
-    var vaoH = gl.createVertexArray(); gl.bindVertexArray(vaoH);
-    attr(0, 2, buf(new Float32Array(strip))); attr(1, 3, buf(iP), 1); attr(2, 3, buf(iN), 1); var bG = buf(iG); attr(3, 3, bG, 1); var bW = buf(iW); attr(4, 3, bW, 1); attr(5, 4, buf(iR), 1); gl.bindVertexArray(null);
-
+    var R = rng(11);
     /* wenkbrauwen en wimpers, als fijne haartjes op het gezicht */
     function faceZ(x, y) {
       var best = -9;
@@ -480,119 +387,142 @@
     });
     var vaoL = gl.createVertexArray(); gl.bindVertexArray(vaoL); attr(0, 3, buf(new Float32Array(brow.concat(lash)))); gl.bindVertexArray(null); var nBrow = brow.length / 3, nLash = lash.length / 3;
 
-    /* gidstextuur */
-    var cur = new Float32Array(PT * G * 4), from = null, to = null, tG = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tG); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, PT, G);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    function upG() { gl.bindTexture(gl.TEXTURE_2D, tG); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PT, G, gl.RGBA, gl.FLOAT, cur); }
-
     /* schaduwkaart */
     var SR = small ? 768 : 1280, tS = gl.createTexture(), fS = gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D, tS); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SR, SR);
     [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (a) { gl.texParameteri(gl.TEXTURE_2D, a[0], a[1]); });
     gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tS, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
+    var tNo = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tNo); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+
+    /* ---------- kapsels laden ---------- */
+    var aniso = gl.getExtension("EXT_texture_filter_anisotropic"), cache = {}, TX = small ? 768 : 1024;
+    function fetchHair(id) {
+      if (cache[id]) return cache[id];
+      return cache[id] = Promise.all([
+        fetch(base + id + ".bin").then(function (r) { if (!r.ok) throw new Error(id); return r.arrayBuffer(); }),
+        new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = base + id + ".webp"; })
+      ]).then(function (r) {
+        var h = unpack(r[0]), im = r[1]; if (h.I.length < 21000) finer(h);
+        h.id = id; h.tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, h.tx);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+        h.cv = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, h.cv); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 64, 48, 0, gl.RED, gl.UNSIGNED_BYTE, h.cov);
+        [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (a) { gl.texParameteri(gl.TEXTURE_2D, a[0], a[1]); });
+        h.vao = gl.createVertexArray(); gl.bindVertexArray(h.vao); h.bufs = [buf(h.V)];
+        [[0, 3, gl.SHORT, true, 0], [1, 4, gl.BYTE, true, 8], [2, 4, gl.BYTE, true, 12], [3, 2, gl.UNSIGNED_SHORT, true, 16], [4, 2, gl.UNSIGNED_BYTE, true, 6]].forEach(function (a) { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], a[2], a[3], 20, a[4]); });
+        h.ib = buf(h.I, gl.ELEMENT_ARRAY_BUFFER); h.bufs.push(h.ib); gl.bindVertexArray(null);
+        h.nt = h.I.length / 3; h.cen = new Float32Array(h.nt * 3); h.S = new Uint32Array(h.I.length); h.key = new Uint16Array(h.nt); h.cnt = new Uint32Array(1025); h.yaw = 99; h.flip = 0;
+        for (var t = 0; t < h.nt; t++) for (var c = 0; c < 3; c++) h.cen[t * 3 + c] = (h.P[h.I[t * 3] * 3 + c] + h.P[h.I[t * 3 + 1] * 3 + c] + h.P[h.I[t * 3 + 2] * 3 + c]) / 3;
+        h.V = h.P = null; order.push(id); tidy(); return h;
+      }).catch(function (e) { delete cache[id]; throw e; });
+    }
+    /* niet meer dan negen kapsels tegelijk in het geheugen van het toestel */
+    var order = [];
+    function tidy() {
+      for (var i = 0; order.length > 9 && i < order.length; i++) {
+        var id = order[i]; if (cur && cur.id === id || next && next.id === id || id === S.cut) continue;
+        order.splice(i--, 1); (function (p) { p && p.then(function (h) { gl.deleteTexture(h.tx); gl.deleteTexture(h.cv); gl.deleteVertexArray(h.vao); h.bufs.forEach(function (b) { gl.deleteBuffer(b); }); }); })(cache[id]); delete cache[id];
+      }
+    }
+    /* driehoeken van achter naar voor, zodat zachte randen kloppen */
+    function sortHair(h, dx, dy, dz, flip, yaw) {
+      if (Math.abs(yaw - h.yaw) < .06 && h.flip === flip) return; h.yaw = yaw; h.flip = flip;
+      var n = h.nt, C = h.cen, K = h.key, cnt = h.cnt, S = h.S, I = h.I, t, a = 1e9, b = -1e9, v; dx *= flip;
+      for (t = 0; t < n; t++) { v = C[t * 3] * dx + C[t * 3 + 1] * dy + C[t * 3 + 2] * dz; if (v < a) a = v; if (v > b) b = v; }
+      var sc = 1023 / (b - a || 1); cnt.fill(0);
+      for (t = 0; t < n; t++) { v = ((C[t * 3] * dx + C[t * 3 + 1] * dy + C[t * 3 + 2] * dz - a) * sc) | 0; K[t] = v; cnt[v + 1]++; }
+      for (t = 0; t < 1024; t++) cnt[t + 1] += cnt[t];
+      for (t = 0; t < n; t++) { v = cnt[K[t]]++ * 3; S[v] = I[t * 3]; S[v + 1] = I[t * 3 + 1]; S[v + 2] = I[t * 3 + 2]; }
+      gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.ib); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, S);
+    }
+
     /* ---------- toestand ---------- */
-    var S = { cut: "lagen", len: .5, tex: 0, fringe: 0, part: "", a: "#3a241b", b: "#c98f4e", tech: 0, start: .45, strength: .7, zone: [1, 1, 1], root: 0, skin: "#cfa58d" };
-    var view = { yaw: -.5, pitch: .06, tYaw: -.5, vel: 0, lag: 0, zoom: 1 };
-    var A = { a: lin(S.a), b: lin(S.b), skin: lin(S.skin), tech: 0, start: .45, strength: 0, zone: [1, 1, 1], root: 0, wave: [0, 1.4, 0, 0], cl: [.3, .06, .1], cam: [6.3, 3.6], ear: 1 };
-    var T = JSON.parse(JSON.stringify(A)), growK = 1, growT = 1, morph = 1, pending = null;
+    var META = opt.styles || {}, DEF = { mode: "fall", ear: 1, card: 0, con: 1, shine: 1 };
+    var S = { cut: "", len: .5, vol: .5, flip: 0, tex: 0, a: "#3a241b", b: "#c98f4e", tech: "effen", start: .45, strength: .7, zone: [1, 1, 1], root: 0, skin: "#cfa58d" };
+    var view = { yaw: -.5, pitch: .06, tYaw: -.5, vel: 0, lag: 0 };
+    var A = { a: lin(S.a), b: lin(S.b), skin: lin(S.skin), start: .45, strength: 0, zone: [1, 1, 1], root: 0, cam: [6.3, 3.6], ear: 1, str: 1, cut: 0, vol: 0, wave: 0 }, T = JSON.parse(JSON.stringify(A));
+    var cur = null, next = null, inK = 1, token = 0, flip = 1, techId = 0;
+    function meta(id) { return Object.assign({}, DEF, META[id] || {}); }
 
-    function shape(key) {
-      var st = Object.assign({}, CUTS[S.cut]); st.len = S.len;
-      st.part = st.part === "none" ? "none" : (S.part || st.part); st.partX = st.part === "side" && S.fringe !== 2 ? .26 : .0;
-      st.vol = [0, .55, 1.2][S.tex]; st.down = !st.ball && !st.short && mix(st.cut[0], st.cut[1], st.len) < 5.2;
-      for (var i = 0; i < G; i++) {
-        var g = guides[i], px = st.partX * ss(-.2, .5, g.p[2]); g.side = g.p[0] >= px ? 1 : -1; g.fw = st.down ? (g.p[2] > .32 ? 1 : -1) : 0;
-        var ax = Math.abs(g.p[0]); g.fringe = 0;
-        if (S.fringe === 1 && !st.ball && g.p[2] > .74 + ax * .22 && ax < .64) g.fringe = 1;
-        if (S.fringe === 2 && !st.ball && g.p[2] > .98 + ax * .12 && ax < .42) g.fringe = 2;
-      }
-      var out = new Float32Array(cur.length);
-      for (i = 0; i < G; i++) grow(guides[i], st, F, out, i * PT * 4);
-      var tx = S.tex; T.ear = st.short || st.ball ? 1 : .2;
-      var W = st.ball ? [[.03, 1.6, 0, .45], [.05, 2.6, 1, .6], [.06, 3.4, 1, .85]][tx] : st.short ? [[.012, 1.2, 0, .35], [.04, 2.2, .3, .35], [.05, 3.4, 1, .4]][tx] : [[.01, .5, 0, .05], [.085, .58, .12, .08], [.085, 1.25, 1, .1]][tx];
-      T.wave = W.slice(); if (st.rough) T.wave[3] += .12 * st.rough;
-      T.cl = [tx === 0 ? .28 : tx === 1 ? .5 : st.ball ? .55 : .97, st.ball ? .1 : .05 + .05 * tx, st.ball ? .22 : .06 + .25 * (st.rough || 0) + .05 * st.layer || .1];
-      var low = st.ball ? 5.9 : st.short ? 6.1 : mix(st.cut[0], st.cut[1], S.len), top = 7.95 + (st.ball ? S.len * .9 : 0) + .12 * tx;
-      low = Math.min(low - .12, 5.55); T.cam = [(top + low) / 2, Math.max(2.75, top - low)];
-      return out;
+    /* lengte 0..1: onder het midden wordt er geknipt, erboven wordt het haar langer */
+    function shape(h) {
+      var m = meta(h.id), l = S.len, nat = m.nat === undefined ? .65 : m.nat, piv = m.piv || 6.35, lo = h.lo;
+      T.vol = (S.vol - .5) * (S.vol > .5 ? .34 : .9); T.wave = S.tex; T.ear = m.ear;
+      if (m.mode === "fall") {
+        var top = m.short || Math.min(6, Math.max(h.lo + .45, 5.3));
+        T.cut = l < nat ? mix(top, h.lo - .05, l / nat) : h.lo - .3; T.str = l > nat ? mix(1, m.max || 1.35, (l - nat) / (1 - nat)) : 1;
+        lo = l < nat ? T.cut : piv + (h.lo - piv) * T.str;
+      } else if (m.mode === "tail") { T.cut = -9; T.str = mix(m.min || .6, m.max || 1.25, l); lo = piv + (h.lo - piv) * T.str; }
+      else { T.cut = -9; T.str = 1; T.vol = (l - .5) * (l > .5 ? .4 : 1.1); }
+      var top2 = h.hi + Math.max(0, T.vol) + .06; lo = Math.min(lo - .12, 5.5); lo = Math.max(lo, 2.75); lo = Math.max(lo, 3.55); T.cam = [(top2 + lo) / 2, Math.max(2.75, top2 - lo)];
+      h.low = lo + .12;
     }
-    /* gidsen die een andere kant op vallen, niet mengen: anders hangt een lok halverwege door het gezicht */
-    function apart(a, b) { var A = (a * PT + PT - 1) * 4, B = (b * PT + PT - 1) * 4, m = (PT >> 1) * 4 - (PT - 1) * 4, d = 0, e = 0, k; for (k = 0; k < 3; k++) { d += Math.pow(cur[A + k] - cur[B + k], 2); e += Math.pow(cur[A + m + k] - cur[B + m + k], 2); } return d > .3 || e > .16; }
-    function assign() {
-      for (var i = 0; i < NS; i++) {
-        var sx = iP[i * 3], sy = iP[i * 3 + 1], sz = iP[i * 3 + 2], st = CUTS[S.cut], none = st.part === "none", px = (none || S.fringe === 2 ? 0 : (S.part || st.part) === "side" ? .26 : 0) * ss(-.2, .5, sz), sd = sx >= px ? 1 : -1;
-        var f0 = guides[near[i * 14]].fringe, w0 = guides[near[i * 14]].fw, c = 0, w = [0, 0, 0], id = [near[i * 14], near[i * 14], near[i * 14]], sum = 0;
-        /* pony alleen met pony, links van de scheiding alleen met links */
-        function ok(g) { return none || ((g.side === sd || sz < -.05) && g.fringe === f0 && g.fw === w0); }
-        function dist(g) { return (g.p[0] - sx) * (g.p[0] - sx) + (g.p[1] - sy) * (g.p[1] - sy) + (g.p[2] - sz) * (g.p[2] - sz); }
-        for (var k = 0; k < 14 && c < 3; k++) { var g = guides[near[i * 14 + k]]; if (!ok(g) || (c && apart(id[0], near[i * 14 + k]))) continue; id[c] = near[i * 14 + k]; w[c] = 1 / (.004 + dist(g)); sum += w[c]; c++; }
-        if (!c) { var bb = 1e9; for (k = 0; k < G; k++) if (ok(guides[k])) { var dq = dist(guides[k]); if (dq < bb) { bb = dq; id = [k, k, k]; } } w[0] = sum = 1; }
-        for (k = 0; k < 3; k++) { iG[i * 3 + k] = id[k]; iW[i * 3 + k] = w[k] / sum; }
-      }
-      gl.bindBuffer(gl.ARRAY_BUFFER, bG); gl.bufferSubData(gl.ARRAY_BUFFER, 0, iG); gl.bindBuffer(gl.ARRAY_BUFFER, bW); gl.bufferSubData(gl.ARRAY_BUFFER, 0, iW);
-    }
-
     var TECH = { effen: 0, balayage: 1, ombre: 2, highlights: 3, gezicht: 4 };
     function set(p, now) {
-      var geo = false, re = false;
-      Object.keys(p).forEach(function (k) {
-        if (JSON.stringify(S[k]) === JSON.stringify(p[k])) return;
-        if (k === "cut" || k === "fringe" || k === "part") re = geo = true;
-        if (k === "len" || k === "tex") geo = true;
-        S[k] = p[k];
-      });
+      Object.keys(p).forEach(function (k) { S[k] = p[k]; });
       T.a = lin(S.a); T.b = lin(S.b); T.skin = lin(S.skin); T.start = S.start; T.strength = S.tech === "effen" ? 0 : S.strength; T.zone = S.zone.slice(); T.root = S.root;
-      T.tech = TECH[S.tech] || 0; if (T.tech) A.tech = T.tech;
-      if (now || geo && !to && !from) { to = shape(); cur.set(to); from = null; assign(); upG(); morph = 1; growK = growT = 1; jump(); }
-      else if (re) { pending = true; growT = .16; }
-      else if (geo) { if (pending) { ask(); return; } from = new Float32Array(cur); to = shape(); morph = 0; }
-      ask();
+      if (S.tech !== "effen") techId = TECH[S.tech];
+      var done = Promise.resolve();
+      if (!cur || cur.id !== S.cut) {
+        var id = S.cut, tk = ++token; if (opt.onWait) opt.onWait(true);
+        done = fetchHair(id).then(function (h) { if (tk !== token) return; if (opt.onWait) opt.onWait(false); if (now || !cur) { cur = h; next = null; inK = 1; flip = S.flip ? -1 : 1; shape(h); jump(); } else { next = h; } ask(); }, function () { if (tk === token && opt.onWait) opt.onWait(false, true); });
+      } else { next = null; shape(cur); if ((S.flip ? -1 : 1) !== flip) next = cur; if (now) { flip = S.flip ? -1 : 1; next = null; jump(); } }
+      ask(); return done;
     }
-    function jump() { ["a", "b", "skin", "zone", "wave", "cl", "cam"].forEach(function (k) { A[k] = T[k].slice(); }); A.start = T.start; A.strength = T.strength; A.root = T.root; A.ear = T.ear; A.tech = T.tech || A.tech; }
+    var KEYS = ["a", "b", "skin", "zone", "cam", "start", "strength", "root", "ear", "str", "cut", "vol", "wave"];
+    function jump() { KEYS.forEach(function (k) { A[k] = T[k].slice ? T[k].slice() : T[k]; }); }
 
     /* ---------- tekenen ---------- */
-    var idleT = 0, NB = NS, DM = 2, slow = 0, seen = 0, W = 0, H = 0, raf = 0, last = 0, busy = false, visible = true, drag = false, idle = opt.idle !== false, dirty = 0;
+    var idleT = 0, DM = 2, slow = 0, seen = 0, W = 0, H = 0, raf = 0, last = 0, visible = true, drag = false, idle = opt.idle !== false, dirty = 0;
     function size() { var d = Math.min(window.devicePixelRatio || 1, DM), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w || !h) return false; if (w !== cv.width || h !== cv.height) { cv.width = w; cv.height = h; } W = w; H = h; return true; }
 
     function draw(yaw, pitch, w, h) {
       var as = w / h, fov = .36, cy = A.cam[0], hh = A.cam[1] * 1.1, need = Math.max(hh, 2.55 / as);
-      var dist = need / 2 / Math.tan(fov / 2) / view.zoom, cp = Math.cos(pitch), tz = .28;
+      var dist = need / 2 / Math.tan(fov / 2), cp = Math.cos(pitch), tz = .28;
       var eye = [Math.sin(-yaw) * cp * dist, cy + Math.sin(pitch) * dist, tz + Math.cos(-yaw) * cp * dist];
       var VP = mul(persp(fov, as, dist - 4, dist + 5), look(eye, [0, cy, tz]));
       var ly = -yaw - .72, L = norm([Math.sin(ly) * .8, .74, Math.cos(ly) * .8]), lr = 9;
       var LVP = mul(ortho(3.1, 0, lr), look([L[0] * 4.5, 5.9 + L[1] * 4.5, .2 + L[2] * 4.5], [0, 5.9, .2]));
-      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+      var m = cur ? meta(cur.id) : DEF, bare = opt.bald || !cur;
+      if (!bare) sortHair(cur, eye[0], eye[1] - cy, eye[2] - tz, flip, yaw);
 
-      function hair(P, vp, e, or, wd) {
+      function hair(P, vp, e, or) {
         gl.useProgram(P.p); var u = P.u;
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tG); gl.uniform1i(u.uGd, 0);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.tx); gl.uniform1i(u.uTx, 0);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, tF); gl.uniform1i(u.uF, 1);
-        gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uEye, e); gl.uniform1f(u.uOrtho, or); gl.uniform1f(u.uWd, wd); gl.uniform1f(u.uGrow, growK); gl.uniform1f(u.uLag, view.lag);
-        gl.uniform4fv(u.uWave, A.wave); gl.uniform1f(u.uBall, S.cut === "rond" ? 0 : 1); gl.uniform3fv(u.uCl, A.cl);
+        gl.uniformMatrix4fv(u.uVP, false, vp); if (u.uEye) gl.uniform3fv(u.uEye, e); gl.uniform1f(u.uLag, view.lag); gl.uniform1f(u.uFlip, flip); gl.uniform1f(u.uUv, cur.uv); gl.uniform1f(u.uIn, inK);
+        gl.uniform4f(u.uG, A.str, m.piv || 6.35, A.vol, 0); gl.uniform4f(u.uW, [0, .075, .1][0] + A.wave * .05, 1.1 + A.wave * .35, 0, 0);
+        gl.uniform4f(u.uC, A.cut, m.rough || .3, m.mode === "fall" && A.cut > cur.lo - .2 ? 1 : 0, 0);
       }
       /* schaduw */
       gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.viewport(0, 0, SR, SR); gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.useProgram(pSkinD.p); gl.uniformMatrix4fv(pSkinD.u.uVP, false, LVP); gl.uniform1f(pSkinD.u.uEar, A.ear); gl.bindVertexArray(vaoS); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_INT, 0);
-      hair(pHairD, LVP, L, 1, .02); gl.bindVertexArray(vaoH); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (SEG + 1), NB);
+      if (!bare) { hair(pHairD, LVP, L, 1); gl.bindVertexArray(cur.vao); gl.drawElements(gl.TRIANGLES, cur.nt * 3, gl.UNSIGNED_INT, 0); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
       gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
       /* achtergrond */
       gl.depthMask(false); gl.useProgram(pBg.p); gl.uniform3fv(pBg.u.uTop, opt.top || [.965, .925, .862]); gl.uniform3fv(pBg.u.uBot, opt.bottom || [.80, .715, .60]); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
 
       function light(P) { var u = P.u; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tS); gl.uniform1i(u.uSh, 2); gl.uniformMatrix4fv(u.uLVP, false, LVP); gl.uniform3fv(u.uL, L); gl.uniform1f(u.uLR, lr); gl.uniform3fv(u.uEye, eye); }
-      gl.useProgram(pSkin.p); light(pSkin); gl.uniformMatrix4fv(pSkin.u.uVP, false, VP); gl.uniform3fv(pSkin.u.uSkin, A.skin); gl.uniform1f(pSkin.u.uEar, A.ear); gl.uniform3fv(pSkin.u.uA, A.a); gl.uniform3fv(pSkin.u.uCape, opt.cape || [.007, .019, .037]); gl.uniform1f(pSkin.u.uBald, opt.bald ? 0 : 1);
+      gl.useProgram(pSkin.p); light(pSkin); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, bare ? tNo : cur.cv); gl.uniform1i(pSkin.u.uCov, 3); gl.uniform1f(pSkin.u.uFlip, flip);
+      gl.uniformMatrix4fv(pSkin.u.uVP, false, VP); gl.uniform3fv(pSkin.u.uSkin, A.skin); gl.uniform1f(pSkin.u.uEar, A.ear); gl.uniform3fv(pSkin.u.uA, A.a); gl.uniform3fv(pSkin.u.uCape, opt.cape || [.007, .019, .037]); gl.uniform1f(pSkin.u.uBald, bare ? 0 : m.scalp === undefined ? 1 : m.scalp);
       gl.bindVertexArray(vaoS); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_INT, 0);
       /* wenkbrauwen en wimpers */
       gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.useProgram(pLash.p); gl.uniformMatrix4fv(pLash.u.uVP, false, VP); gl.bindVertexArray(vaoL);
       gl.uniform4f(pLash.u.uC, .1 + Math.sqrt(A.a[0]) * .42, .07 + Math.sqrt(A.a[1]) * .42, .055 + Math.sqrt(A.a[2]) * .42, .74); gl.drawArrays(gl.TRIANGLES, 0, nBrow); gl.uniform4f(pLash.u.uC, .05, .035, .03, .95); gl.drawArrays(gl.TRIANGLES, nBrow, nLash); gl.disable(gl.BLEND);
-      /* haar */
-      if (!opt.bald) {
-        gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-        hair(pHair, VP, eye, 0, .0145 * Math.sqrt(14000 / NB)); light(pHair); var u = pHair.u;
-        gl.uniform3fv(u.uA, A.a); gl.uniform3fv(u.uB, A.b); gl.uniform4f(u.uTk, A.tech, A.start, A.strength, S.cut === "pixie" || S.cut === "rond" ? .7 : S.cut === "bob" ? 1.15 : 1.6); gl.uniform4f(u.uZn, A.zone[0], A.zone[1], A.zone[2], 0); gl.uniform2f(u.uRt, A.root ? Math.min(1, A.root * 2) : 0, .2 + A.root * .9);
-        gl.bindVertexArray(vaoH); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (SEG + 1), NB); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      if (!bare) {
+        hair(pHair, VP, eye, 0); light(pHair); var u = pHair.u;
+        gl.uniform3fv(u.uA, A.a); gl.uniform3fv(u.uB, A.b); gl.uniform4f(u.uTk, techId, A.start, A.strength, m.card); gl.uniform4f(u.uZn, A.zone[0], A.zone[1], A.zone[2], 0); gl.uniform2f(u.uRt, A.root ? Math.min(1, A.root * 2) : 0, .25 + A.root * 1.1);
+        gl.uniform2f(u.uY, Math.max(cur.lo, A.cut), cur.hi); gl.uniform4f(u.uSt, m.con, m.shine, m.mode === "fall" ? 0 : m.along === undefined ? .75 : m.along, 0);
+        gl.bindVertexArray(cur.vao);
+        gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1f(u.uPass, 0); gl.drawElements(gl.TRIANGLES, cur.nt * 3, gl.UNSIGNED_INT, 0); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+        gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.depthFunc(gl.LESS); gl.uniform1f(u.uPass, 1); gl.drawElements(gl.TRIANGLES, cur.nt * 3, gl.UNSIGNED_INT, 0);
+        gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
       }
       gl.bindVertexArray(null);
     }
@@ -600,12 +530,13 @@
     function toward(k, f) { var a = A[k], b = T[k], d = 0, i; if (typeof b === "number") { d = Math.abs(b - a); A[k] = d < 1e-4 ? b : a + (b - a) * f; return d; } for (i = 0; i < b.length; i++) { d += Math.abs(b[i] - a[i]); a[i] = Math.abs(b[i] - a[i]) < 1e-4 ? b[i] : a[i] + (b[i] - a[i]) * f; } return d; }
     function frame(now) {
       raf = 0; var gap = now - last, dt = Math.min(.05, gap / 1000 || .016);
-      if (last && gap < 400 && ++seen > 4) { slow += (gap - slow) * .12; if (seen > 22 && slow > 34 && NB > NS * .45) { NB = Math.round(NB * .7); DM = Math.max(1, DM * .8); seen = 0; slow = 0; } }
+      if (last && gap < 400 && ++seen > 4) { slow += (gap - slow) * .12; if (seen > 22 && slow > 34 && DM > 1) { DM = Math.max(1, DM * .75); seen = 0; slow = 0; } }
       last = now;
       var f = 1 - Math.exp(-dt * 9), mv = 0;
-      ["a", "b", "skin", "zone", "wave", "cl", "cam", "start", "strength", "root", "ear"].forEach(function (k) { mv += toward(k, k === "cam" ? 1 - Math.exp(-dt * 5) : f); });
-      if (growK !== growT) { var stp = dt * (growT < growK ? 4.2 : 1.7); growK = Math.abs(growT - growK) < stp ? growT : growK + (growT > growK ? stp : -stp); mv += 1; if (growK === growT && pending) { pending = null; to = shape(); cur.set(to); assign(); upG(); morph = 1; growT = 1; } }
-      if (morph < 1) { morph = Math.min(1, morph + dt * 2.6); var e = 1 - Math.pow(1 - morph, 3); for (var i = 0; i < cur.length; i++) cur[i] = from[i] + (to[i] - from[i]) * e; upG(); mv += 1; }
+      KEYS.forEach(function (k) { mv += toward(k, k === "cam" ? 1 - Math.exp(-dt * 5) : f); });
+      /* ander kapsel: het oude lost op, het nieuwe komt erin */
+      if (next) { inK = Math.max(0, inK - dt * 5.5); mv += 1; if (inK === 0) { cur = next; next = null; flip = S.flip ? -1 : 1; var cam = A.cam.slice(); shape(cur); ["str", "cut", "vol", "wave", "ear"].forEach(function (k) { A[k] = T[k]; }); A.cam = cam; } }
+      else if (inK < 1) { inK = Math.min(1, inK + dt * 3.2); mv += 1; }
       if (idle && !drag && opt.motion !== false && (idleT += dt) < 16) { view.tYaw = -.45 + Math.sin(now / 3600) * .38; mv += 1; }
       var old = view.yaw; view.yaw += (view.tYaw - view.yaw) * (1 - Math.exp(-dt * (drag ? 22 : 5)));
       var v = clamp((view.yaw - old) / dt, -5, 5); view.vel += (v - view.vel) * .3; view.lag += (view.vel * .16 - view.lag) * (1 - Math.exp(-dt * 7)); mv += Math.abs(view.tYaw - view.yaw) + Math.abs(view.lag) * .5;
@@ -625,13 +556,14 @@
     return {
       set: set,
       state: S,
+      warm: function (id) { fetchHair(id).catch(function () {}); },
       resize: ask,
       pause: function (p) { visible = !p; if (!p) ask(); else if (raf) { cancelAnimationFrame(raf); raf = 0; last = 0; } },
       turn: function (a) { idle = false; var c = view.yaw, d = (a - c) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; view.tYaw = c + d; ask(); },
       yaw: function () { return view.yaw; },
-      settle: function () { if (pending) { pending = null; to = shape(); assign(); } if (to) { cur.set(to); upG(); } morph = 1; growK = growT = 1; jump(); view.lag = 0; },
+      settle: function () { if (next) { cur = next; next = null; } if (cur) { flip = S.flip ? -1 : 1; shape(cur); } inK = 1; jump(); view.lag = 0; },
       /* foto van het kapsel voor bij de afspraak */
-      shot: function (w, h, yaw, type) { var ow = cv.width, oh = cv.height; cv.width = w; cv.height = h; draw(yaw, .05, w, h); var u = cv.toDataURL(type || "image/jpeg", .86); cv.width = ow; cv.height = oh; ask(); return u; }
+      shot: function (w, h, yaw, type, pitch) { var ow = cv.width, oh = cv.height; cv.width = w; cv.height = h; draw(yaw, pitch === undefined ? .05 : pitch, w, h); var u = cv.toDataURL(type || "image/jpeg", .86); cv.width = ow; cv.height = oh; ask(); return u; }
     };
   };
 })();
