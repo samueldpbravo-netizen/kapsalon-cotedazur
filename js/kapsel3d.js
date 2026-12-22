@@ -259,16 +259,16 @@
         for (i = 0; i < n; i++) {
           var u = (i + (li % 2 ? .5 : .02) + (i && i < n - 1 ? (R() - .5) * .62 : 0)) / (n - .3), a = mix(face, Math.PI + s * .1, Math.min(1, u)), j = (R() - .5);
           var dl = (li ? spread * (.72 + .34 * golf(s * a, li)) : 0) + (golf(s * a * 1.7, li + 2) * .6 + (R() - .5) * .4) * (o.rand === undefined ? .08 : o.rand);
-          G.push({ p: guide(s * a, L[1] + (R() - .5) * .022, dl, li * .4), x: { zone: s * a, face: i < 2 ? 1 : 0, tip: Math.max(.62, (tip.t === undefined ? .72 : tip.t)) + j * .1, ph: s * a * 1.5 + li * .5 + j * .3 } });
+          G.push({ p: guide(s * a, L[1] + (R() - .5) * .022, dl, li * .4), x: { zone: s * a, face: i < 2 ? 1 : 0, tip: Math.max(.62, (tip.t === undefined ? .72 : tip.t)) + j * .1, ph: s * a * 1.1 + j * .1 } });
         }
-        B.rij(G, { h: L[2], ov: li ? 1.42 : 1.55, max: o.max || .26, x: { tp: Math.max(2.1, tip.p || 2.1), sq: tip.sq || 2.6, ws: o.ws || 0 } });
+        B.rij(G, { h: L[2], ov: li ? 1.42 : 1.55, max: o.max || .26, x: { tp: Math.max(2.1, tip.p || 2.1), sq: tip.sq || 2.6, ws: 99 } });
       });
     });
     /* losse accenten bovenop: smallere lokken die de vorm levend maken */
-    var nd = o.accent === undefined ? 18 : o.accent;
+    var nd = Math.round((o.accent === undefined ? 18 : o.accent) * .6);
     for (var i = 0; i < nd; i++) {
       var s = i % 2 ? 1 : -1, a = mix(face + .03, Math.PI, Math.pow((i + R() * .8) / nd, .9)), off = layers[layers.length - 1][1] + .05, g = resample(guide(s * a, off, (o.laag || 0) * (.5 + R()) + R() * .1, 2), 40), st = Math.round(mix(3, 15, R()));
-      B.lok(g.slice(st), mix(.05, .1, R()), .05, { zone: s * a, rt: 1, tip: .5, tp: 1.4, ph: s * a * 1.5 + .7 + R() * .3, ws: -st * g.len / 40, face: a < face + .25 ? 1 : 0 });
+      B.lok(g.slice(st), mix(.045, .085, R()), .045, { zone: s * a, rt: 1, tip: .5, tp: 1.4, ph: s * a * 1.1 + R() * .12, ws: 99, face: a < face + .25 ? 1 : 0 });
     }
     return guide;
   }
@@ -294,7 +294,7 @@
       [0, 1].forEach(function (li) {
         G = [];
         for (i = 0; i < n; i++) {
-          var k = (i + li * .4) / (n - 1), r = norm([s * mix(.42, .3, k) , Math.sin(mix(50, 74, k) * RAD), Math.cos(mix(50, 74, k) * RAD)]), e = dir(-s * mix(o.van || 30, o.naar || 74, k) * RAD, mix(o.tot === undefined ? 14 : o.tot, (o.tot === undefined ? 14 : o.tot) - 16, k) * RAD), m = dir(-s * mix(2, 34, k) * RAD, mix(36, 47, k) * RAD);
+          var k = (i + li * .4) / (n - 1), r = norm([s * mix(.42, .3, k) , Math.sin(mix(50, 74, k) * RAD), Math.cos(mix(50, 74, k) * RAD)]), e = dir(-s * mix(o.van || 30, o.naar || 74, k) * RAD, mix(o.tot === undefined ? 14 : o.tot, (o.tot === undefined ? 14 : o.tot) - 16, k) * RAD), m = dir(-s * mix(2, 34, k) * RAD, mix(30, 46, k) * RAD);
           G.push({ p: smooth(arc(r, m, e, function (t) { return mix(.02, off + li * .035, ss(0, .3, t)) + .07 * Math.sin(t * Math.PI); }, 18), 2), x: { zone: -s * .6, face: 1, ph: k * 2 } });
         }
         B.rij(G, { h: .06, ov: 1.4, max: .14, x: { tip: .55, tp: 1.6, wave: .5 } });
@@ -395,7 +395,7 @@
         if (o.op) P = P.map(function (p, i) { var t = i / (P.length - 1); return add(p, N, o.op * t * t * t * (li / o.lagen.length + .3)); });
         G.push({ p: P, x: { zone: az, face: g < 50 ? 1 : 0, tip: (o.tip || .62) + (R() - .5) * .1 } });
       }
-      if (G.length > 2) B.rij(G, { ring: o.zonder ? 0 : 1, h: L[2], ov: 1.5, max: .2, min: .045, x: { tp: o.tp || 2.1, rt: .2, sq: 2.6, wave: .8 } });
+      if (G.length > 2) B.rij(G, { ring: o.zonder ? 0 : 1, h: L[2], ov: o.ov || 1.5, max: o.max || .2, min: .045, x: { tp: o.tp || 2.1, rt: .2, sq: 2.6, wave: .8 } });
     });
   }
   /* ---------- kapsels ---------- */
@@ -463,9 +463,10 @@
   K("knot-dubbel", function (B) { [-1, 1].forEach(function (s) { var T = H(0, s * 128, 58), G = B; strakZij(G, s, T); band(B, on(T, .07), T, .13); knot(B, on(T, .27), T, .29); }); }, { cam: [6.75, .98] });
   function slierten(B, n) { [-1, 1].forEach(function (s) { for (var i = 0; i < (n || 1) + 1; i++) { var r = H(0, s * (54 + i * 9), 24 - i * 14), q = on(r, .05), P = [on(r, .0), q, [q[0] + s * .1, q[1] - .3, q[2] + .03 - i * .05], [q[0] + s * (.08 + i * .03), q[1] - .7, q[2] + .02], [q[0] + s * .02, q[1] - 1.05 + i * .2, q[2] + .08]]; B.lok(cat(P, 20), .055 - i * .012, .04, { tip: .4, tp: 1.4, rt: .8, face: 1, zone: s * .8, wave: 1 }); } }); }
   function strak2(B, T) { strakZij(B, 1, T); strakZij(B, -1, T); }
-  function strakOm(B, T) { strakZij(B, 1, T); strakZij(B, -1, T, 1); }
-  function strakZij(B, s, T, om) { /* één helft van het hoofd naar punt T */
-    [0, 1].forEach(function (li) { var G = [], n = 24; for (var i = 0; i < n; i++) { var k = (i + li * .5) / (n - 1), az, el, r; if (k > 1) break; if (k < .7) { az = k / .7 * 180; r = H(0, s * Math.max(.4, az), Math.max(tab(LINE, az) + 1.8, 13 * Math.exp(-Math.pow((az - 94) / 13, 2)))); } else { el = mix(-35, 142, (k - .7) / .3); var e2 = el > 90 ? 180 - el : el; r = norm([s * .004, Math.sin(e2 * RAD), (el > 90 ? 1 : -1) * Math.cos(e2 * RAD)]); } var mm = om ? norm([s * mix(.75, .1, ss(.7, 1, k)), Math.sin(Math.max(-24, mix(-22, 34, k < .7 ? Math.pow(1 - k / .7, .8) : (k - .7) / .3 * .9)) * RAD), -1]) : midway(r, T); G.push({ p: arc(r, mm, T, function (t) { return mix(k > .68 || k < .05 ? -.004 : -.03, .035 + li * .03, ss(0, k > .68 || k < .05 ? .16 : .3, t)) + .035 * Math.sin(t * Math.PI) + .03 * ss(.6, 1, t); }, 16), x: { zone: s * Math.min(3, k * 4), face: k < .1 ? 1 : 0, rt: k > .68 || k < .03 ? .02 : .62 } }); } B.rij(G, { ring: 1, h: .055, h0: .12, ov: 1.5, max: .16, min: .06, x: { tip: .97, tp: 3, wave: 0 } }); });
+  function strakOm(B, T) { B.om = 1; strakZij(B, 1, T); strakZij(B, -1, T, 1); }
+  function oor(p) { var v = add(p, C, -1), l = Math.sqrt(dot(v, v)), a = Math.atan2(Math.abs(v[0]), v[2]) / RAD, e = Math.asin(clamp(v[1] / l, -1, 1)) / RAD, g = 64 * Math.exp(-Math.pow((a - 95) / 13, 2)) - 46; if (e >= g) return p; return add(C, dir((v[0] < 0 ? -a : a) * RAD, mix(g, e, .12) * RAD), l); }
+  function strakZij(B, s, T, om) { var mv = !om && !B.om && T[1] < .3 && Math.abs(T[0]) > .5; /* één helft van het hoofd naar punt T */
+    [0, 1].forEach(function (li) { var G = [], n = 24; for (var i = 0; i < n; i++) { var k = (i + li * .5) / (n - 1), az, el, r; if (k > 1) break; if (k < .7) { az = k / .7 * 180; r = H(0, s * (T[1] < .3 ? az - 4 * ss(9, 0, az) : Math.max(.4, az)), Math.max(tab(LINE, az) + .4 + li * 2 + (2.5 + (Math.abs(T[0]) < .5 ? 4 : 1.5) * ss(.75, -.05, T[1])) * ss(112, 92, az) * (mv ? ss(-4, 12, az) : 1) - (mv ? 3 : 0) * ss(12, 0, az), az < 94 ? 13 * Math.exp(-Math.pow((az - 94) / 13, 2)) : 53 * Math.exp(-Math.pow((az - 94) / 13, 2)) - 40)); } else { el = mix(-35, 142, (k - .7) / .3); var e2 = el > 90 ? 180 - el : el; r = norm([s * .004, Math.sin(e2 * RAD), (el > 90 ? 1 : -1) * Math.cos(e2 * RAD)]); } var mm = om ? norm([s * mix(.75, .1, ss(.7, 1, k)), Math.sin(Math.max(-24, mix(-22, 34, k < .7 ? Math.pow(1 - k / .7, .8) : (k - .7) / .3 * .9)) * RAD), -1]) : midway(r, T); G.push({ p: arc(r, mm, T, function (t) { return mix(k > .68 || k < .05 ? -.004 : -.03, .035 + li * .03, ss(0, k > .68 || k < .05 ? .16 : .3, t)) + .035 * Math.sin(t * Math.PI) + .03 * ss(.6, 1, t); }, 26).map(Math.abs(T[0]) < .5 ? oor : function (p) { return p; }), x: { zone: s * Math.min(3, k * 4), face: k < .1 ? 1 : 0, rt: k > .68 || k < .03 ? .02 : .3 } }); } B.rij(G, { ring: 1, h: .055, h0: .12, ov: 1.5, max: .16, min: .06, x: { tip: .97, tp: 3, wave: 0 } }); });
   }
 
   /* vlechten */
@@ -479,8 +480,8 @@
   K("vlecht-dik", function (B) { var T = H(0, 122, -20); strakOm(B, T); var P = vlecht(B, [on(T, .06), [.9, 5.8, .36], [.82, 5.3, .84], [.7, 4.65, 1.06], [.64, 3.9, 1.1]], .235, { taper: .55, uit: function (p) { return norm([p[0] * .5, .05, 1]); } }); eind(B, P, .13); slierten(B, 1); });
   K("box-braids", function (B) { losVlecht(B, { n: 66, f: 4.05, b: 3.75, w: .062 }); });
   K("box-half", function (B) { losVlecht(B, { n: 54, f: 4.05, b: 3.75, w: .062, face: 74 }); half(B, 1); });
-  K("cornrows", function (B) { corn(B, 19, 1); }, { kaal: .3 });
-  K("cornrows-staart", function (B) { corn(B, 19, 0); }, { kaal: .3 });
+  K("cornrows", function (B) { corn(B, 25, 1); }, { kaal: .6 });
+  K("cornrows-staart", function (B) { corn(B, 25, 0); }, { kaal: .6 });
   K("locs", function (B) { losVlecht(B, { n: 46, f: 4.55, b: 4.35, w: .085, kind: 2 }); });
   function eind(B, P, r) { var a = P[P.length - 1], b = P[P.length - 6], d = norm(add(a, b, -1)); band(B, a, d, r * .62); for (var i = 0; i < 7; i++) { var an = i / 7 * 6.28, o = [Math.cos(an) * r * .5, 0, Math.sin(an) * r * .5]; B.lok(cat([add(a, o, .5), add(add(a, d, .12), o, 1.2), add(add(a, d, .3), o, .5)], 10), .05, .045, { rt: .5, tip: .3, tp: 1.4, wave: 0, zone: 3, nrm: (function (o) { return function () { return norm(o); }; })(o) }); } }
   function frans(B) {
@@ -511,39 +512,72 @@
     for (i = 0; i < n; i++) {
       var u = i / (n - 1) * 2 - 1, az = u * 102, r = H(0, az, tab(LINE, Math.abs(az)) - .5), e = los_ ? H(0, 180 - u * 74, -22 + 14 * Math.abs(u)) : norm(add(T, [u * .12, 0, 0], 1)), m = norm(add(midway(r, e), [u * .62, .3, -.05], 1)); if (los_) { var cr = [Math.sin(u * 1.2), Math.cos(u * 1.2), -.12]; m = add(add([cr[0] * 2.3, cr[1] * 2.3, cr[2] * 2.3], r, -.5), e, -.5); } var P = arc(r, m, e, .03, 30);
       if (los_) { var q = P[30], a = Math.atan2(q[0], q[2] - ZC); for (j = 1; j <= 12; j++) { var y = q[1] - j * .17, rr = Math.max(Math.sqrt(q[0] * q[0] + (q[2] - ZC) * (q[2] - ZC)), body(a, y) + .07); P.push([Math.sin(a) * rr, y, ZC + Math.cos(a) * rr]); } smooth(P, 3, 24); }
-      B.lok(P, .064, .056, { kind: 1, rt: .5, tip: .97, tp: 3, sq: 2, wave: 0, zone: az * RAD, face: Math.abs(u) < .25 ? 1 : 0 });
+      B.lok(P, los_ ? function (t) { return mix(.056, .068, ss(.2, .8, t)); } : .056, .054, { kind: 1, rt: .5, tip: .97, tp: 3, sq: 2, wave: 0, zone: az * RAD, face: Math.abs(u) < .25 ? 1 : 0 });
     }
     if (los_) for (i = 0; i < 9; i++) { var z = (i / 8 * 2 - 1) * 52, q2 = on(H(0, 180 + z, -30 + 6 * Math.abs(z) / 52), .02), a2 = Math.atan2(q2[0], q2[2] - ZC), P2 = [q2]; for (j = 1; j <= 10; j++) { var y2 = q2[1] - j * .17, r3 = Math.max(Math.sqrt(q2[0] * q2[0] + (q2[2] - ZC) * (q2[2] - ZC)) + .03, body(a2, y2) + .05); P2.push([Math.sin(a2) * r3, y2, ZC + Math.cos(a2) * r3]); } B.lok(smooth(P2, 3), .066, .062, { kind: 1, rt: .4, tip: .97, tp: 3, sq: 2, wave: 0, zone: 3 }); }
-    if (!los_) { /* onderkant omhoog */ for (i = 0; i < 7; i++) { var w = (i / 6 * 2 - 1) * 62, r2 = H(0, 180 + w, tab(LINE, 180 - Math.abs(w)) - 1); B.lok(arc(r2, midway(r2, T), T, .035, 20), .06, .06, { kind: 1, rt: .4, tip: .97, tp: 3, sq: 2, wave: 0, zone: 3 }); } band(B, on(T, .1), T, .15); for (i = 0; i < 20; i++) { var an = i / 20 * 6.28, o = [Math.cos(an) * .16 * (i % 2 ? 1 : .5), 0, Math.sin(an) * .16 * (i % 2 ? 1 : .5)], c = on(T, .2); B.lok(cat([on(T, .05), c, add([0, 6.9, -1.12], o, 1), add([0, 5.9, -1.12], o, 1.2), add([0, 4.7 + .3 * B.R(), -1.02], o, 1.2)], 40), .055, .052, { kind: 1, tip: .97, tp: 3, sq: 2, wave: .3, zone: 3, ph: an }); } }
+    if (!los_) { /* onderkant omhoog */ for (i = 0; i < 13; i++) { var w = (i / 12 * 2 - 1) * 74, r2 = H(0, 180 + w, tab(LINE, 180 - Math.abs(w)) - 1); B.lok(arc(r2, midway(r2, T), T, .035, 20), .06, .06, { kind: 1, rt: .4, tip: .97, tp: 3, sq: 2, wave: 0, zone: 3 }); } band(B, on(T, .1), T, .15); for (i = 0; i < 20; i++) { var an = i / 20 * 6.28, o = [Math.cos(an) * .16 * (i % 2 ? 1 : .5), 0, Math.sin(an) * .16 * (i % 2 ? 1 : .5)], c = on(T, .2); B.lok(cat([on(T, .05), c, add([0, 6.9, -1.12], o, 1), add([0, 5.9, -1.12], o, 1.2), add([0, 4.7 + .3 * B.R(), -1.02], o, 1.2)], 40), .055, .052, { kind: 1, tip: .97, tp: 3, sq: 2, wave: .3, zone: 3, ph: an }); } }
   }
 
   /* kort */
   function kam(side) { return function (d, az, el) { return side; }; }
-  K("pixie", function (B) { kruin(B, { zonder: 44, lagen: [[26, .035, .05, 1], [24, .075, .06, .86], [20, .11, .06, .66], [14, .14, .06, .45]] }); pony(B, { soort: "schuin", zij: 1, tot: 21, van: 26, naar: 64, off: .12 }); });
-  K("pixie-lang", function (B) { kruin(B, { zonder: 40, lager: [[0, 0], [60, 14], [90, 12], [130, 8], [180, 6]], lagen: [[26, .04, .06, 1], [22, .09, .07, .88], [18, .14, .07, .68], [12, .18, .07, .5]] }); pony(B, { soort: "schuin", zij: 1, tot: 1, van: 34, naar: 84, off: .17, n: 10 }); });
-  K("kort-textuur", function (B) { kruin(B, { op: .04, rand: .55, tip: .3, tp: 1.6, lagen: [[26, .035, .05, 1], [24, .08, .06, .86], [22, .13, .06, .72], [18, .17, .06, .56]] }); pony(B, { soort: "luchtig", tot: 22, rand: 5, off: .15, n: 10 }); });
+  K("pixie", function (B) { kapje(B, { px: .4, face: 42, vol: .06, lang: [[0, 0], [60, 8], [90, 5], [130, 3], [180, 3]], op: .03, lagen: [[17, .04, .055, 1], [16, .075, .055, .97], [13, .11, .055, .74], [11, .13, .055, .5]] }); lijn(B, 1, { van: 40 }); pony(B, { soort: "schuin", zij: 1, tot: 21, van: 26, naar: 64, off: .12 }); });
+  K("pixie-lang", function (B) { kapje(B, { px: .4, face: 40, vol: .1, lang: [[0, 0], [60, 24], [90, 17], [130, 10], [180, 8]], op: .04, tip: .66, lagen: [[17, .05, .06, 1], [16, .09, .065, .97], [13, .13, .06, .78], [11, .15, .06, .54]] }); lijn(B, 1, { van: 40 }); pony(B, { soort: "schuin", zij: 1, tot: 1, van: 34, naar: 84, off: .17, n: 10 }); });
+  K("kort-textuur", function (B) { kapje(B, { px: 0, face: 40, vol: .05, top: .07, op: .07, tip: .6, lagen: [[17, .04, .055, 1], [16, .07, .055, .97], [15, .1, .055, .84], [14, .13, .055, .66], [12, .15, .055, .46]] }); pony(B, { soort: "luchtig", tot: 22, rand: 5, off: .15, n: 10 }); });
   K("kort-achterover", function (B) { kortZij(B); [0, 1].forEach(function (li) { var G = []; for (var i = 0; i < 12; i++) { var u = (i + li * .5) / 11 * 2 - 1; if (u > 1) break; var az = u * 52, r = H(0, az, tab(LINE, Math.abs(az)) + .5), e = H(0, 180 - u * 55, 22), m = norm(add(midway(r, e), [u * .4, 1.1, .35], 1)); G.push({ p: arc(r, m, e, function (t) { return mix(0, .1 + li * .05, ss(0, .3, t)) * (1 - .75 * ss(.55, 1, t)) + .16 * Math.sin(Math.pow(t, .75) * Math.PI); }, 18), x: { zone: az * RAD, face: 1 } }); } B.rij(G, { h: .08, ov: 1.4, max: .16, min: .05, x: { tip: .5, tp: 1.5, rt: .35, wave: .8 } }); }); });
-  K("kort-zijscheiding", function (B) { kortZij(B); var s = 1; [0, 1].forEach(function (li) { var G = []; for (var i = 0; i < 13; i++) { var k = (i + li * .5) / 12; if (k > 1) break; var b = mix(41, 150, k), r = norm([s * mix(.52, .36, k), Math.sin(b * RAD), Math.cos(b * RAD)]), e = H(0, -s * mix(50, 128, k), mix(26, 24, k)), m = norm([-s * .1, Math.sin(b * RAD) + .35, Math.cos(b * RAD) + .22]); G.push({ p: arc(r, m, e, function (t) { return mix(0, .1 + li * .045, ss(0, .3, t)) * (1 - .6 * ss(.55, 1, t)) + .13 * Math.sin(Math.pow(t, .7) * Math.PI); }, 18), x: { zone: -s * k * 2, face: k < .3 ? 1 : 0 } }); } B.rij(G, { h: .075, ov: 1.45, max: .16, min: .05, x: { tip: .6, tp: 1.7, rt: .35, wave: .7 } }); }); });
-  function kortZij(B) { kruin(B, { zonder: 50, lagen: [[28, .025, .045, 1], [26, .05, .05, .84]] }); }
-  K("undercut", function (B) { var s = 1; [0, 1].forEach(function (li) { var G = []; for (var i = 0; i < 15; i++) { var k = (i + li * .5) / 14; if (k > 1) break; var b = mix(40, 168, k), r = norm([s * mix(.55, .3, k), Math.sin(b * RAD), Math.cos(b * RAD)]), e = H(0, -s * mix(56, 150, k), mix(4, -18, k)), m = norm([-s * .35, Math.sin(b * RAD) + .3, Math.cos(b * RAD) + .12]); G.push({ p: arc(r, m, e, function (t) { return mix(0, .12 + li * .05, ss(0, .25, t)) + .13 * Math.sin(Math.pow(t, .6) * Math.PI); }, 18), x: { zone: -s * k * 2.6, face: k < .3 ? 1 : 0 } }); } B.rij(G, { h: .08, ov: 1.6, max: .19, min: .07, x: { tip: .74, tp: 2.3, rt: .2, wave: .8 } }); }); }, { kaal: .85 });
+  K("kort-zijscheiding", function (B) { kortZij(B, .5); var s = 1; lijn(B, 1, { van: 34 }); [0, 1].forEach(function (li) { var G = []; for (var i = 0; i < 13; i++) { var k = (i + li * .5) / 12; if (k > 1) break; var b = mix(41, 150, k), r = norm([s * mix(.52, .36, k), Math.sin(b * RAD), Math.cos(b * RAD)]), e = H(0, -s * mix(50, 128, k), mix(26, 24, k)), m = norm([-s * .1, Math.sin(b * RAD) + .35 * ss(0, .4, k) - .12 * (1 - ss(0, .3, k)), Math.cos(b * RAD) + .22]); G.push({ p: arc(r, m, e, function (t) { return mix(0, .1 + li * .045, ss(0, .3, t)) * (1 - .6 * ss(.55, 1, t)) + .13 * Math.sin(Math.pow(t, .7) * Math.PI); }, 18), x: { zone: -s * k * 2, face: k < .3 ? 1 : 0 } }); } B.rij(G, { h: .075, ov: 1.45, max: .16, min: .05, x: { tip: .6, tp: 1.7, rt: .35, wave: .7 } }); }); });
+  /* kort haar: een glad vlak van de scheiding naar de haarlijn, met erbovenop een paar plukken */
+  function kapje(B, o) {
+    o = o || {}; var px = o.px || 0, fc = o.face || 46, L = o.lagen || [[16, .035, .05, 1], [15, .06, .05, 1]];
+    [-1, 1].forEach(function (s) {
+      L.forEach(function (Y, li) {
+        var G = [], n = Y[0];
+        for (var i = 0; i < n; i++) {
+          var k = (i + (li % 2) * .5 + (li > 1 ? (B.R() - .5) * .5 : 0)) / (n - 1); if (k > 1.001) break; k = clamp(k, 0, 1);
+          var g = mix(fc, 179, k), b = mix(o.bf || 48, 162, Math.pow(k, .8)), r = norm([px * (1 - .6 * k) + s * .012, Math.sin(b * RAD), Math.cos(b * RAD)]), e = H(0, s * g, tab(LINE, g) + 1.5 - (o.lang ? tab(o.lang, g) : 0)), m = norm(add(midway(r, e), [s * .1, .12, .05], 1)), ln = Y[3] * (1 + (li > 1 ? (B.R() - .5) * .22 : 0));
+          var P = arc(r, m, e, function (t) { return mix(o.top || .008, Y[1] + (o.top || 0) * .3, ss(0, .28, t)) + (o.vol || .03) * Math.sin(Math.PI * Math.min(1, t * 1.05)) - .012 * ss(.75, 1, t); }, 26);
+          if (ln < 1) { P = resample(P, 40).slice(0, Math.max(10, Math.round(40 * ln))); if (o.op) P = opwaarts(P, o.op); }
+          G.push({ p: P, x: { zone: s * g * RAD, face: g < 60 ? 1 : 0, tip: (li > 1 ? .45 : o.tip || .78) + (B.R() - .5) * .08, tp: li > 1 ? 1.5 : 2.2 } });
+        }
+        B.rij(G, { h: Y[2], ov: li > 1 ? 1.25 : 1.75, max: li > 1 ? .13 : .2, min: .045, h0: .3, x: { rt: .35, sq: 2.6, wave: .5 } });
+      });
+    });
+  }
+  function opwaarts(P, h) { var N = norm(add(P[P.length - 1], C, -1)); return P.map(function (p, j) { var t = j / (P.length - 1); return add(p, N, h * t * t * t); }); }
+  function kortZij(B, px) { kapje(B, { px: px || 0, face: 48 }); }
+  /* haarlijn: korte onderlaag die uit het voorhoofd groeit en met de lok meegaat, zodat er geen kier is */
+  function lijn(B, s, o) {
+    o = o || {};
+    [0, 1].forEach(function (li) {
+      var G = [], n = 17;
+      for (var i = 0; i < n; i++) {
+        var k = (i + li * .5) / (n - 1); if (k > 1) break;
+        var az = mix(s * (o.van || 50), -s * (o.tot || 62), k), r = H(0, az, tab(LINE, Math.abs(az)) + .4 + li * 5), a2 = az - s * (o.zwaai || 34), e = H(0, a2, Math.max(tab(LINE, Math.min(180, Math.abs(a2))), 8) + (o.op || 20));
+        G.push({ p: arc(r, norm(add(midway(r, e), [0, .3, .1], .5)), e, function (t) { return mix(-.004, (o.off || .07) + li * .02, ss(0, .45, t)); }, 14), x: { zone: az * RAD, face: 1 } });
+      }
+      B.rij(G, { h: .045, ov: 2.3, max: .13, min: .05, h0: .2, x: { tip: .7, tp: 2, rt: .75, wave: .3 } });
+    });
+  }
+  K("undercut", function (B) { var s = 1; lijn(B, 1, { van: 34 }); [0, 1].forEach(function (li) { var G = []; for (var i = 0; i < 15; i++) { var k = (i + li * .5) / 14; if (k > 1) break; var b = mix(40, 168, k), r = norm([s * mix(.55, .3, k), Math.sin(b * RAD), Math.cos(b * RAD)]), e = H(0, -s * mix(56, 150, k), mix(4, -18, k)), m = norm([-s * .3, Math.sin(b * RAD) + .3 * ss(0, .4, k) - .14 * (1 - ss(0, .3, k)), Math.cos(b * RAD) + .12]); G.push({ p: arc(r, m, e, function (t) { return mix(0, .12 + li * .05, ss(0, .25, t)) + .13 * Math.sin(Math.pow(t, .6) * Math.PI); }, 18), x: { zone: -s * k * 2.6, face: k < .3 ? 1 : 0 } }); } B.rij(G, { h: .08, ov: 1.6, max: .19, min: .07, x: { tip: .74, tp: 2.3, rt: .2, wave: .8 } }); }); }, { kaal: .85 });
   K("bixie", function (B) { los(B, { part: .28, f: 6.12, s: 6.1, b: 5.95, laag: .3, lagen: [[24, .035, .08, 0], [26, .09, .08, .25], [22, .14, .07, .45]], rand: .12, vol: { top: .16, side: .12, end: -.03 }, tip: { t: .4, p: 1.4, in: .08 }, accent: 22 }); pony(B, { soort: "schuin", zij: 1, tot: 14, van: 28, naar: 72, off: .14 }); });
 
   /* krullen */
   function krul(B, o) { /* pijpenkrullen rond een kern */
-    los(B, { part: o.part || 0, face: o.face || 60, f: 6.35, s: 6.1, b: 5.75, vol: { top: o.top * .5, side: .02, end: 0 }, lagen: [[24, .03, .07]], accent: 0 });
+    los(B, { part: o.part || 0, face: (o.face || 60) + 9, f: 6.6, s: 6.2, b: 5.75, vol: { top: o.top * .5, side: .02, end: 0 }, lagen: [[24, .03, .07]], accent: 0 });
     var G = { L: [], R: B.R, rij: Bouw.prototype.rij, lok: Bouw.prototype.lok }, g = los(G, { part: o.part || 0, face: o.face || 60, f: o.f, b: o.b, s: (o.f + o.b) / 2, vol: { top: o.top, side: o.zij, end: o.end }, lagen: [[2, .03, .05]], accent: 0 }), n = o.n, li, i;
-    for (li = 0; li < 3; li++) for (i = 0; i < n / 3; i++) { var s = i % 2 ? 1 : -1, k = ((i >> 1) + li * .33) / (n / 6 - .4), a = mix((o.face || 60) * RAD, Math.PI + .02, Math.min(1, k)), P = resample(g(s * a, .05 + li * .11, li * o.laag * (.6 + .5 * B.R()), 0), 46), cut = Math.round(mix(0, li * 6, B.R())); P = P.slice(cut);
+    for (li = 0; li < 3; li++) for (i = 0; i < n / 3; i++) { var s = i % 2 ? 1 : -1, k = ((i >> 1) + li * .33) / (n / 6 - .4), a = mix((o.face || 60) * RAD, Math.PI + .02, Math.min(1, k)) - (k < .12 ? .06 : 0), P = resample(g(s * a, .05 + li * .11, li * o.laag * (.6 + .5 * B.R()), 0), 46), cut = Math.round(mix(0, li * 6, B.R())); P = P.slice(cut);
       spiraal(B, P, o.r * (.85 + .35 * B.R()), o.sp, { zone: s * a, face: a < 1.4 ? 1 : 0, start: li ? .0 : .12 }); }
+    kruin2(B, .12); if (!o.pony) randje(B, .105);
   }
+  function kruin2(B, r) { bol(B, function (d) { var h = hl(d); if (h < 6 || Math.asin(d[1]) / RAD < 40) return null; return [on(d, .13), d, 1]; }, 190, r); }
   function spiraal(B, P, r, pitch, o) {
     var Q = resample(P, 90), n = 90, len = Q.len, O = [], a0 = B.R() * 6.28, sg = B.R() < .5 ? -1 : 1, i, u0 = null; for (i = 0; i < n; i++) { var d = norm(add(Q[Math.min(n - 1, i + 1)], Q[Math.max(0, i - 1)], -1)), u = u0 ? norm(add(u0, d, -dot(u0, d))) : norm(cross(d, [.2, .1, 1])), v = cross(d, u), t = i / (n - 1), rr = r * ss(o.start || 0, (o.start || 0) + .28, t) * mix(1, .75, ss(.8, 1, t)), a = a0 + sg * len * t / pitch * 6.283; u0 = u; O.push(add(add(Q[i], u, Math.cos(a) * rr), v, Math.sin(a) * rr)); }
     /* in stukken, zodat elke winding genoeg punten krijgt */
     var turns = len / pitch, st = Math.max(1, Math.round(turns / 3.4)), k; for (k = 0; k < st; k++) { var A = O.slice(Math.max(0, Math.floor(k * n / st) - 3), Math.min(n, Math.floor((k + 1) * n / st) + 3)), first = k === 0, last = k === st - 1; B.lok(A, r * .92, r * .62, { wave: 0, rt: first ? .5 : 0, tip: last ? .72 : .995, tp: last ? 1.8 : 8, sq: 2.1, zone: o.zone, face: o.face, nrm: (function (Q) { return function (p) { var b = 9, c = p; for (var i = 0; i < n; i += 3) { var d = dist(p, Q[i]); if (d < b) { b = d; c = Q[i]; } } return norm(add(p, c, -1)); }; })(Q) }); }
   }
-  K("krul-lang", function (B) { krul(B, { part: .1, f: 4.3, b: 4.0, top: .12, zij: .14, end: .12, n: 66, r: .085, sp: .3, laag: .5 }); }, { slag: 0 });
-  K("krul-half", function (B) { krul(B, { part: .16, f: 5.05, b: 4.95, top: .16, zij: .2, end: .18, n: 72, r: .085, sp: .27, laag: .32 }); }, { slag: 0 });
-  K("krul-bob", function (B) { krul(B, { part: .2, f: 5.65, b: 5.65, top: .18, zij: .22, end: .16, n: 78, r: .085, sp: .25, laag: .2 }); }, { slag: 0 });
-  K("krul-pony", function (B) { krul(B, { part: 0, f: 5.1, b: 4.9, top: .15, zij: .18, end: .16, n: 68, r: .085, sp: .27, laag: .32 }); for (var i = 0; i < 13; i++) { var u = i / 12 * 2 - 1, r = H(0, u * 38, 66), e = H(0, u * 52, 16 + 4 * B.R()), P = arc(r, H(0, u * 46, 44), e, function (t) { return .05 + .13 * ss(0, .5, t); }, 16); spiraal(B, P, .075, .22, { zone: u, face: 1 }); } }, { slag: 0 });
+  K("krul-lang", function (B) { krul(B, { part: .1, f: 4.3, b: 4.0, top: .12, zij: .14, end: .12, n: 54, r: .1, sp: .44, laag: .5 }); }, { slag: 0 });
+  K("krul-half", function (B) { krul(B, { part: .16, f: 5.05, b: 4.95, top: .16, zij: .2, end: .18, n: 58, r: .1, sp: .42, laag: .32 }); }, { slag: 0 });
+  K("krul-bob", function (B) { krul(B, { part: .2, f: 5.65, b: 5.65, top: .18, zij: .22, end: .16, n: 62, r: .1, sp: .4, laag: .2 }); }, { slag: 0 });
+  K("krul-pony", function (B) { krul(B, { pony: 1, part: 0, f: 5.1, b: 4.9, top: .15, zij: .18, end: .16, n: 56, r: .1, sp: .42, laag: .32 }); for (var i = 0; i < 13; i++) { var u = i / 12 * 2 - 1, r = H(0, u * 38, 66), e = H(0, u * 52, 16 + 4 * B.R()), P = arc(r, H(0, u * 46, 44), e, function (t) { return .05 + .13 * ss(0, .5, t); }, 16); spiraal(B, P, .075, .22, { zone: u, face: 1 }); } }, { slag: 0 });
   K("krul-kort", function (B) { var f = function (d) { var h = hl(d); if (h < 2) return null; var top = ss(20, 70, Math.asin(d[1]) / RAD); return [on(d, mix(.07, .24, top)), d, mix(.85, 1.1, top)]; }; cap(B); bol(B, f, 250, .125); randje(B, .1); }, { slag: 0 });
   function cap(B) { kruin(B, { lagen: [[28, .03, .05, 1]] }); }
   function wolk(rx, ry, rz, cy, lo) { return function (d) { var p = [d[0] * rx, cy + d[1] * ry, C[2] - .05 + d[2] * rz], q = norm(add(p, C, -1)), h = hl(q), fr = d[2] > 0; if (p[1] < lo) return null; if (h < 6 && fr && Math.abs(Math.atan2(q[0], q[2])) / RAD < 72) return null; if (h < -30) return null; return [p, d, 1]; }; }
@@ -558,7 +592,7 @@
   var HAIRV = HEAD + [
     "in vec2 aV;in vec4 iA;in vec4 iB;in vec4 iC;in vec4 iD;",
     "uniform sampler2D uPos,uNor;uniform mat4 uVP;uniform vec4 uW;", /* uW: slag, groei, zwier, spiegel */
-    "out vec3 vP,vN,vT,vH;out vec4 vU;flat out vec4 vC;flat out vec4 vD;",
+    "out vec3 vP,vN,vT,vH;out vec4 vU;out float vW;flat out vec4 vC;flat out vec4 vD;",
     "const float M=" + (PT - 1) + ".;",
     "vec4 F(sampler2D s,int i){return texelFetch(s,ivec2(clamp(i,0," + (PT - 1) + "),int(iD.z)),0);}",
     "vec4 cr(sampler2D s,float t){float x=clamp(t,0.,1.)*M,a=min(floor(x),M-1.),f=x-a;int i=int(a);vec4 p0=F(s,i-1),p1=F(s,i),p2=F(s,i+1),p3=F(s,i+2);return .5*(2.*p1+(p2-p0)*f+(2.*p0-5.*p1+4.*p2-p3)*f*f+(3.*p1-p0-3.*p2+p3)*f*f*f);}",
@@ -566,13 +600,13 @@
     "vec4 cen(float t,out vec3 n){",
     "  float wv=iA.y,u=t*uW.y*(1.-.17*hx*wv);vec4 p=cr(uPos,u);vec4 q=cr(uNor,u);n=normalize(q.xyz);",
     "  vec3 d=cr(uPos,min(u+.03,1.)).xyz-cr(uPos,max(u-.03,0.)).xyz;d/=max(length(d),1e-4);vec3 b=normalize(cross(n,d));",
-    "  float s=t*iA.x-iA.z,W=uW.x,fr=mix(.6,1.18,W);",
-    "  float ph=iA.w*mix(.42,.62,W)+(iD.x-.5)*mix(.15,.95,W),a=6.2832*fr*s+ph;",
+    "  bool hy=iA.z>50.;float s=hy?max(0.,7.75-p.y):t*iA.x-iA.z,W=uW.x,fr=mix(.62,1.02,W);",
+    "  float ph=iA.w*mix(.42,.62,W)+(iD.x-.5)*mix(.06,.22,W),a=6.2832*fr*s+ph;",
     "  float A=mix(0.,.118,pow(W,.75))*wv*smoothstep(.3,mix(1.3,1.35,W),s);",
-    "  p.xyz+=A*(b*sin(a)+n*(.42+.62*cos(a+mix(.9,.45,W))));",
+    "  p.xyz+=A*(b*sin(a)+n*(.46+.42*cos(a+mix(.9,.6,W))));",
     "  float sw=uW.z*smoothstep(0.,2.4,s)*smoothstep(.0,2.2,s);p.x+=sw*cos(iA.w)*.0+sw*.5;",
     "  p.w*=mix(1.,.94,W*wv);return p;}",
-    "float prof(float t){float k=clamp((t-iB.x)/max(1e-3,1.-iB.x),0.,1.);float a=pow(max(0.,1.-pow(k,iB.y)),.72);float r=pow(smoothstep(-.004,.2,t),.7);return max(1e-3,a*mix(1.,r,iB.z));}",
+    "float prof(float t){float k=clamp((t-iB.x)/max(1e-3,1.-iB.x),0.,1.);float a=pow(max(0.,1.-pow(k,iB.y)),.72);float r=pow(smoothstep(-.004,iB.z>.9?.5:.2,t),.7);return max(1e-3,a*mix(1.,r,iB.z));}",
     "void main(){",
     "  hx=0.;float t=aV.y,e=.012;vec3 n,n1,n2;vec4 c=cen(t,n);vec4 c1=cen(min(t+e,1.),n1),c0=cen(max(t-e,0.),n2);",
     "  vec3 T=c1.xyz-c0.xyz;float ds=max(length(T),1e-4);T/=ds;vec3 N=normalize(n-T*dot(n,T)),B=cross(N,T);",
@@ -585,7 +619,7 @@
     "  vec2 g=vec2(sign(x)*pow(abs(x),q-1.)/max(w,1e-3),sign(y)*pow(abs(y),q-1.)/max(hh,1e-3));float gl2=length(g);",
     "  vec3 nn=normalize(B*g.x+N*g.y-T*(dp/pr/ds)*1.);",
     "  vH=n;vH.x*=uW.w;p.x*=uW.w;nn.x*=uW.w;T.x*=uW.w;",
-    "  vP=p;vN=nn;vT=T;vU=vec4(x*sign(1.),t,t*iA.x,mix(1.,lobe,step(.5,iC.x)));vC=iC;vD=vec4(iD.xy,y,iB.z);gl_Position=uVP*vec4(p,1.);}"
+    "  vP=p;vN=nn;vT=T;vU=vec4(x*sign(1.),t,t*iA.x,mix(1.,lobe,step(.5,iC.x)));vW=w;vC=iC;vD=vec4(iD.xy,y,iB.z);gl_Position=uVP*vec4(p,1.);}"
   ].join("\n");
   var SHADE = [
     "uniform mat4 uLVP;uniform sampler2D uSh;uniform sampler3D uAO;uniform vec3 uL,uEye;uniform float uLR;",
@@ -598,7 +632,7 @@
     "vec3 toneS(vec3 c){float m=max(c.r,max(c.g,c.b))+1e-4;float t=cv(vec3(m)).x;vec3 a=c*(t/m),b=cv(c);return pow(clamp(mix(b,a,.2),0.,1.),vec3(1./2.2));}vec3 tone(vec3 c){float m=max(c.r,max(c.g,c.b))+1e-4;float t=cv(vec3(m)).x;vec3 a=c*(t/m),b=cv(c);return pow(clamp(mix(b,a,.55),0.,1.),vec3(1./2.2));}"
   ].join("\n");
   var HAIRF = HEAD + SHADE + [
-    "in vec3 vP,vN,vT,vH;in vec4 vU;flat in vec4 vC;flat in vec4 vD;out vec4 o;",
+    "in vec3 vP,vN,vT,vH;in vec4 vU;in float vW;flat in vec4 vC;flat in vec4 vD;out vec4 o;",
     "uniform vec3 uA,uB;uniform vec4 uTk;uniform vec3 uZn;uniform float uRt;",
     "float h1(float n){return fract(sin(n*91.7)*47453.5453);}",
     "float n1(float x){float i=floor(x),f=x-i;f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}",
@@ -607,32 +641,39 @@
     "  N=normalize(N+normalize(vH)*.55*(1.-step(.5,vC.x)));bk=dot(N,V);if(bk<.02)N=normalize(N-V*(bk-.02));float x=vU.x,t=vU.y,s=vU.z,id=vD.x*97.+vD.y*13.;",
     /* zachte groeven die met de lok meelopen: vorm, geen haren */
     "  float g1=n1(x*3.1+id)+.5*n1(x*6.3+id*2.+s*.25),gd=(n1((x+.06)*3.1+id)+.5*n1((x+.06)*6.3+id*2.+s*.25)-g1);",
-    "  N=normalize(N-B*gd*1.15*(1.-smoothstep(.75,1.,abs(x))));",
+    "  N=normalize(N-B*gd*.42*(1.-smoothstep(.75,1.,abs(x))));",
     /* kleur */
     "  float az=abs(vC.y);float zf=smoothstep(1.5,1.1,az),zb=smoothstep(1.75,2.2,az),zs=clamp(1.-zf-zb,0.,1.);if(vC.y>2.95&&vC.y<3.05){zb=1.;zf=zs=0.;}",
     "  float z=clamp(zf*uZn.x+zs*uZn.y+zb*uZn.z,0.,1.),k=0.,st=uTk.y,hT=clamp((7.95-vP.y)/(7.95-uTk.w),0.,1.),tt=vC.y>2.95&&vC.y<3.05?max(hT,.34+.5*t):mix(t,hT,.82),sk=n1(x*2.4+id*3.);",
     "  if(uTk.x>.5){",
     "    if(uTk.x<1.5)k=smoothstep(st+(vD.x-.5)*.3-.06,st+(vD.x-.5)*.3+.4,tt+(sk-.5)*.2)*mix(.45,1.,smoothstep(.25,.55,vD.y+.3*tt));",
     "    else if(uTk.x<2.5)k=smoothstep(st-.1,st+.26,tt+(sk-.5)*.08);",
-    "    else if(uTk.x<3.5)k=smoothstep(.5,.78,n1(x*4.6+id*5.+s*.15)*.82+vD.y*.24)*smoothstep(.0,.1,t)*.9;",
-    "    else {k=vC.z*smoothstep(0.,.14,t);}",
+    "    else if(uTk.x<3.5)k=smoothstep(.43,.88,n1(x*clamp(vW,.04,.3)*36.+id*5.+s*.15)*.82+vD.y*.24)*smoothstep(.0,.1,t)*.9;",
+    "    else {k=vC.z*smoothstep(0.,.14,t)*smoothstep(.45,-.25,x*sign(vC.y)*1.-.35*step(vW,.12)+(sk-.5)*.5);}",
     "    k*=uTk.z*(uTk.x>3.5?1.:z);",
     "  }",
     "  vec3 base=mix(sqrt(uA),sqrt(uB),clamp(k,0.,1.));base*=base;",
     "  base=mix(base,uA*.16+vec3(.004,.002,.001),uRt*(1.-smoothstep(.12,.75+.3*vD.x,s))*(1.-step(2.95,vC.y)*step(vC.y,3.05)));",
     "  if(vC.w>.5)base=vec3(.012,.007,.006);",
     "  base*=.88+.24*vD.y;",
+    /* getekende strepen: een paar donkere en lichte lijnen per lok, met een spitse kop en staart */
+    "  float dk=0.,lt=0.;if(vC.x<.5&&vC.w<.5&&vD.z>-.2){float ln=s/max(t,1e-3),fw=fwidth(x)*vW;",
+    "    for(int i=0;i<4;i++){float j=float(i),cl=min(i<2?.95:.7,max(.3,ln*.9)),cs=s/cl+h1(id+j*7.31),ci=floor(cs),q1=h1(id+j*3.3+ci*1.93),q2=h1(id*1.7+j*3.17+ci*2.71),q3=h1(id*2.3+j*5.71+ci*.77);",
+    "      float L=mix(.45,.92,q2),u=clamp(fract(cs)/L,0.,1.),c0=(q1*2.-1.)*.7+(q2-.5)*.5*(u-.5);",
+    "      float w=(i<2?mix(.0065,.014,q3):mix(.0035,.0065,q3))*pow(max(0.,sin(3.1416*pow(u,.75))),.7)*smoothstep(ln,ln-.12,s)*mix(.4,1.,smoothstep(.05,.16,vW)),m=w<.0008?0.:1.-smoothstep(w-fw*.4,w+fw*.8,abs(x-c0)*vW);",
+    "      if(i<2)dk=max(dk,m*step(.38,h1(q1*31.+j)));else lt=max(lt,m*step(.45,h1(q1*17.+j)));}}",
     /* licht */
     "  float lum=dot(base,vec3(.3,.6,.1));",
     "  float sh=shd(vP,2.6,.06);float oc=occ(vP+N*.09)*.5+occ(vP+N*.2)*.45+occ(vP+N*.42)*.45;float ao=exp(-1.55*max(0.,oc-.22));",
-    "  float edge=mix(.7,1.,smoothstep(1.02,.5,abs(x)))*mix(.8,1.,smoothstep(-.9,.2,vD.z*1.));edge=mix(edge,1.,.35*smoothstep(.75,1.,t));ao*=edge*mix(.62,1.,vU.w);ao*=mix(.72,1.,smoothstep(0.,.3,s));",
+    "  float edge=mix(.76,1.,smoothstep(1.02,.62,abs(x)))*mix(.8,1.,smoothstep(-.9,.2,vD.z*1.));edge=mix(edge,1.,.35*smoothstep(.75,1.,t));ao*=edge*mix(.62,1.,vU.w);ao*=mix(.72,1.,smoothstep(0.,.3,s));",
     "  float nl=dot(N,uL),wr=clamp((nl+.38)/1.38,0.,1.);wr*=wr*.35+.65;",
     "  vec3 H=normalize(uL+V);float sj=(vD.x-.5)*.16+(sk-.5)*.1;vec3 T1=normalize(T+N*(-.06+sj)),T2=normalize(T+N*(.12+sj));",
     "  float a1=dot(T1,H),a2=dot(T2,H);float s1=pow(max(0.,1.-a1*a1),46.),s2=pow(max(0.,1.-a2*a2),9.);float nv=max(0.,dot(N,V));float gate=smoothstep(-.15,.5,nl)*smoothstep(.0,.45,nv);",
     "  vec3 key=vec3(3.0,2.86,2.68),c=base*wr*key*sh*.235;",
-    "  c+=(vec3(.055,.046,.038)*(.4+lum*.9)+base*.42)*s1*gate*sh*1.1*ao;c+=(base*.52+.002)*s2*gate*sh*ao;",
+    "  c+=(vec3(.03,.026,.022)*(.4+lum*.9)+base*.2)*s1*gate*sh*ao;c+=(base*.42+.002)*s2*gate*sh*ao;",
     "  c+=base*mix(vec3(.33,.29,.27),vec3(.66,.70,.78),N.y*.5+.5)*ao*.34;",
     "  vec3 L2=normalize(cross(vec3(0.,1.,0.),V)*-.8+vec3(0.,.35,0.)-V*.5);c+=(base*.8+.012)*pow(1.-nv,2.6)*clamp(dot(N,L2)*.8+.2,0.,1.)*1.25*ao;",
+    "  c*=mix(1.,.36,dk);c+=(base*.42+vec3(.012,.011,.01))*lt*(1.-dk)*mix(.35,1.,sh)*ao;",
     "  o=vec4(tone(c),1.);}"
   ].join("\n");
   var SKINV = HEAD + "in vec4 aP;in vec3 aN;in vec2 aM;uniform mat4 uVP;uniform float uEar;out vec3 vP,vN;out vec2 vM;out float vLip;void main(){vP=aP.xyz;float el=mix(.695,.74,smoothstep(6.,6.4,vP.y));if(aM.x<.5&&abs(vP.x)>el&&vP.y<6.98&&vP.y>5.98)vP.x=sign(vP.x)*(el+(abs(vP.x)-el)*uEar);vN=aN;vM=aM;vLip=aP.w;gl_Position=uVP*vec4(vP,1.);}";
