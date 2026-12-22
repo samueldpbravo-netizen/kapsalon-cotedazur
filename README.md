@@ -9,7 +9,7 @@ Open `index.html` in een browser. Alles werkt zonder internet, behalve de knoppe
 - **Afspraak aanvragen**: behandeling, dag, moment, naam en telefoon. Gesloten dagen worden tegengehouden met de eerstvolgende open dag erbij. Op het einde staat een overzicht klaar om te versturen of te bellen.
 - **Behandelingen**: zes naast elkaar, drie per rij, ook op gsm. Tikken vult de aanvraag meteen in.
 - **Uren en route**, juridische info, privacy, cookies. Geen cookies, de site bewaart niets in de browser.
-- Logo (`img/logo.svg`, `img/logo-wit.svg`, `img/logo-staand.svg`, `img/favicon.svg`): dikke donkerblauwe letters zoals op de gevel, met een zon boven drie golvende lokken.
+- Logo (`img/logo.svg`, `img/logo-wit.svg`, `img/logo-staand.svg`, `img/favicon.svg`): dikke donkerblauwe letters, met een zon boven drie golvende lokken.
 
 ### Hoe de kapselstudio werkt
 
@@ -35,8 +35,9 @@ De Planity-pagina van de zaak is niet geclaimd ("Vous êtes responsable de Kapsa
 | Prijzen | niet op de site | Niet gevonden. Als ze prijzen willen tonen, voegen we ze toe. |
 | "Sinds 2008" | 2008 | Oprichtingsdatum van het bedrijf in de Gouden Gids (21 juli 2008). |
 | Score | 4,9 uit 139 reviews | Checken op Google vlak voor het bezoek. |
-| Foto's | beelden van het 3D-hoofd in `img/haar` (800 bij 600) | Vervang door echte haarfoto's. Vraag 6 tot 10 foto's: balayage-resultaten, de zaak, de gevel. |
-| Letters van het logo | Jost, dik en donkerblauw | Nagetekend naar de beschrijving van de gevel. Vergelijk met het echte bord. |
+| Foto balayage | voor en na, van hun eigen Google-profiel (maart 2026) | Vraag of de foto op de site mag, ook aan de klant op de foto. |
+| Andere foto's | gratis Unsplash-foto's in `img/haar` (800 bij 600) | Vervang door eigen werk. Vraag 6 tot 10 foto's: resultaten, de zaak, de gevel. |
+| Logo | nieuw: dikke donkerblauwe letters met zon en golven | Op Google staat een ander logo: goud en grijs op zwart, met de naam "COTE D'AZUR". Vraag welk logo en welke schrijfwijze ze willen, en vergelijk met de gevel. |
 
 ## Lanceren
 
@@ -57,3 +58,5 @@ De Planity-pagina van de zaak is niet geclaimd ("Vous êtes responsable de Kapsa
 Niet in de week voor Kerstmis en Nieuwjaar (drukste weken van een kapper). Bezoek in januari op woensdag of donderdag, rond 14 uur, als het rustig is. Toon de kapselstudio op je gsm: laat de kapper zelf een kapsel en kleur kiezen.
 
 Lettertype: Jost, SIL Open Font License (zie `fonts/`).
+
+Foto's: balayage van het Google-profiel van de kapsalon. De andere vijf van Unsplash (Unsplash-licentie, gratis voor commercieel gebruik), nummers: dames 1580618672591, extensions 1554519934, weave 1605980625600, keratine 1634449571010, kinderen 1622286342621.

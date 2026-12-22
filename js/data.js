@@ -36,7 +36,7 @@ window.COTE = {
   },
 
   services: [
-    { id: "balayage", name: "Balayage", kind: "Kleur", text: "Kleur die met de hand op het haar wordt geschilderd. Donkerder aan de wortel, lichter naar de punten. Groeit zacht uit, zonder harde lijn." },
+    { id: "balayage", name: "Balayage", alt: "Voor en na een kleurbehandeling in de kapsalon", kind: "Kleur", text: "Kleur die met de hand op het haar wordt geschilderd. Groeit zacht uit, zonder harde lijn. Op de foto zie je een klant voor en na." },
     { id: "dames", name: "Dameskapsel", kind: "Knippen", text: "Wassen, knippen en brushen. Kom met een idee of een foto, dan bekijken we samen wat bij je past." },
     { id: "extensions", name: "Haarextensies", short: "Extensions", kind: "Lengte en volume", text: "Meer lengte of meer volume met extensions, afgestemd op de kleur van je eigen haar." },
     { id: "weave", name: "Haarweefsels", short: "Weave", kind: "Weave", text: "Extra haar dat op vlechtjes wordt vastgenaaid. Voor lengte, volume of een volledig nieuwe look." },

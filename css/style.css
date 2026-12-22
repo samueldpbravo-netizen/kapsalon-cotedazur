@@ -97,6 +97,7 @@ section[id] { scroll-margin-top: 64px; }
 .svc-head { margin-bottom: 32px; }
 .svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 24px; }
 .svc { display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; border-radius: 14px; }
+.svc { display: flex; flex-direction: column; justify-content: flex-start; }
 .svc img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--sand-2); transition: filter .3s; }
 .svc:hover img { filter: brightness(1.06); }
 .svc-t { display: block; padding: 12px 2px 0; }

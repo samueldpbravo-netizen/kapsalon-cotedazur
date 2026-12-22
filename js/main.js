@@ -73,7 +73,7 @@
   var grid = $("[data-services]");
   if (grid) {
     grid.innerHTML = D.services.map(function (s) {
-      return '<button type="button" class="svc" data-ask="' + s.id + '"><img src="img/haar/' + s.id + '.webp" alt="" width="800" height="600" loading="lazy"><span class="svc-t"><b>' + esc(s.name).replace(/(behandeling|kapsel|extensies|weefsels)$/, "&shy;$1") + "</b><span>" + esc(s.text) + "</span></span></button>";
+      return '<button type="button" class="svc" data-ask="' + s.id + '"><img src="img/haar/' + s.id + '.webp" alt="' + esc(s.alt || "") + '" width="800" height="600" loading="lazy"><span class="svc-t"><b>' + esc(s.name).replace(/(behandeling|kapsel|extensies|weefsels)$/, "&shy;$1") + "</b><span>" + esc(s.text) + "</span></span></button>";
     }).join("");
   }
 
