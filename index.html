@@ -9,8 +9,22 @@
 <meta name="theme-color" content="#0e3b5e">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/laad.css">
+<script>(function(d,l){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||l.hash||(performance.getEntriesByType("navigation")[0]||{}).type==="back_forward"||document.referrer.indexOf(l.origin+l.pathname.replace(/[^\/]*$/,""))===0)return;d.classList.add("laadt","metlaad");setTimeout(function(){d.classList.remove("laadt")},6500)}catch(e){}})(document.documentElement,location)</script>
 </head>
 <body>
+<div class="laad" data-laad aria-hidden="true">
+  <svg class="rand r2" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M-300 30q75 -44 150 0t150 0q75 -44 150 0t150 0q75 -44 150 0t150 0q75 -44 150 0t150 0q75 -44 150 0t150 0q75 -44 150 0t150 0q75 -44 150 0t150 0q75 -44 150 0t150 0V61H-300z"/></svg>
+  <svg class="rand r1" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M-240 30q60 -40 120 0t120 0q60 -40 120 0t120 0q60 -40 120 0t120 0q60 -40 120 0t120 0q60 -40 120 0t120 0q60 -40 120 0t120 0q60 -40 120 0t120 0q60 -40 120 0t120 0q60 -40 120 0t120 0V61H-240z"/></svg>
+  <svg class="teken" viewBox="0 0 200 130">
+    <defs><clipPath id="lucht"><rect x="0" y="0" width="200" height="80"/></clipPath><clipPath id="water"><rect x="26" y="70" width="148" height="60"/></clipPath></defs>
+    <g clip-path="url(#lucht)"><circle data-zon cx="100" cy="80" r="50" fill="#f2b33d" transform="translate(0 62)"/></g>
+    <g clip-path="url(#water)" fill="none" stroke="#9cc9e8" stroke-width="5" stroke-linecap="round">
+      <path data-golf d="M0 92q15 -9 30 0t30 0q15 -9 30 0t30 0q15 -9 30 0t30 0q15 -9 30 0t30 0q15 -9 30 0t30 0q15 -9 30 0t30 0"/><path data-golf d="M0 107q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0" opacity=".72"/><path data-golf d="M0 121q15 -7 30 0t30 0q15 -7 30 0t30 0q15 -7 30 0t30 0q15 -7 30 0t30 0q15 -7 30 0t30 0q15 -7 30 0t30 0" opacity=".45"/>
+    </g>
+  </svg>
+</div>
+<!-- /laad -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-sun" viewBox="0 0 40 40"><path d="M6 24a14 14 0 0 1 28 0z" fill="#f2b33d"/><path d="M4 29c4-3 8-3 12 0s8 3 12 0 6-2 8-1M4 34c4-3 8-3 12 0s8 3 12 0 6-2 8-1" fill="none" stroke="#1f6fb2" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 3h3.5l1.8 4.6-2.3 1.5a11 11 0 0 0 6 6l1.5-2.3L20 14.5V18a2.5 2.5 0 0 1-2.7 2.5A16.5 16.5 0 0 1 3.5 5.7 2.5 2.5 0 0 1 5 3z"/></symbol>
@@ -227,6 +241,7 @@
   </div>
 </div>
 
+<script src="js/laad.js"></script>
 <script src="js/data.js"></script>
 <script src="js/main.js"></script>
 <script src="js/booking.js"></script>

@@ -1,0 +1,16 @@
+/* Laadscherm: de zon komt op uit de zee, zie js/laad.js */
+.laad { display: none; }
+.laadt .laad, .opent .laad { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; pointer-events: none; }
+.laadt .laad { pointer-events: auto; touch-action: none; }
+/* de hero wacht tot het laadscherm opengaat */
+.laadt .hero, .laadt .hero *, .laadt .hero *::before, .laadt .hero *::after { animation-play-state: paused !important; }
+.laad { background: var(--sea-2); }
+.laad .teken { width: min(52vw, 46vh, 420px); height: auto; margin-top: -4vh; }
+.laad .rand { position: absolute; left: 0; width: max(100%, 1100px); max-width: none; height: 60px; bottom: calc(100% - 3px); fill: var(--sea-2); }
+.laad .r2 { height: 96px; bottom: calc(100% - 1px); fill: var(--azure); }
+/* eb: de zee zakt weg, de golven op de rand schuiven mee */
+.opent .laad { transform: translateY(calc(100% + 100px)); transition: transform 1.05s cubic-bezier(.65, 0, .3, 1); }
+.opent .laad .rand path { animation: rand 1.1s linear; }
+.opent .laad .r2 path { animation-direction: reverse; animation-duration: 1.3s; }
+@keyframes rand { to { transform: translateX(240px); } }
+.metlaad .hero h1 span { animation-delay: calc(.6s + var(--i) * 60ms); }

@@ -93,6 +93,8 @@
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  /* de zon in de hero komt pas op als het laadscherm weg is */
+  document.addEventListener("site-open", function () { t0 = performance.now() - 250; });
   function ease(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3); }
   function frame(now) {
     var t = (now - t0) / 1000, intro = reduce ? 1 : ease(t / 2.4);

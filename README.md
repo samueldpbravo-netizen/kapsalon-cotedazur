@@ -4,6 +4,7 @@ Open `index.html` in een browser. Alles werkt zonder internet, behalve de knoppe
 
 ## Wat zit erin
 
+- **Laadscherm** (`js/laad.js`, `css/laad.css`): de zon uit het logo komt op uit de golven, daarna trekt de zee weg. Duurt minstens anderhalve seconde en hoogstens 6,5 seconden. Niet bij "minder beweging", bij een link met # of als je van een andere pagina van deze site komt.
 - **Hero**: een zee bij zonsondergang op een canvas. De lijnen van het water bewegen als haarlokken en reageren op de muis. Live status: open of gesloten, en wanneer de zaak weer opent.
 - **Kapselstudio** (de reden om te betalen): een 3D-hoofd dat je met je vinger of muis ronddraait. In drie stappen kiest de klant een kapsel (66 vaste modellen: kort, bob, halflang, lang, krullen, vlechten, opgestoken) met een schuif voor de slag, de eigen kleur (24 stalen of zelf gemengd met drie schuiven), en een techniek (balayage, highlights, ombré, rond het gezicht) met een tweede kleur, beginpunt, sterkte, plaats en donkere wortel. Het resultaat gaat met drie beelden mee naar de afspraak.
 - **Afspraak aanvragen**: behandeling, dag, moment, naam en telefoon. Gesloten dagen worden tegengehouden met de eerstvolgende open dag erbij. Op het einde staat een overzicht klaar om te versturen of te bellen.
