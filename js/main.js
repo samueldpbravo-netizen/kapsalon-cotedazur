@@ -9,6 +9,9 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
+  /* Niet inzoomen: ook iOS, dat de viewport-regel negeert */
+  ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+
   var demo = $("#demo");
   if (demo) {
     if (ss("cote-demo") === "x") demo.remove();
@@ -52,41 +55,32 @@
   }
   var tb = $("[data-hours]");
   if (tb) {
-    var td = new Date().getDay();
-    tb.innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (d) {
-      var h = D.hours[d];
-      return '<tr class="' + (d === td ? "today" : "") + '"><td>' + DAYS[d].charAt(0).toUpperCase() + DAYS[d].slice(1) + "</td><td>" + (h ? h[0] + " tot " + h[1] : "gesloten") + "</td></tr>";
+    /* dagen met dezelfde uren staan samen op één regel */
+    var td = new Date().getDay(), rows = [];
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+      var h = D.hours[d], t = h ? h[0] + " tot " + h[1] : "gesloten", l = rows[rows.length - 1];
+      if (l && l.t === t) l.days.push(d); else rows.push({ t: t, days: [d] });
+    });
+    tb.innerHTML = rows.map(function (r) {
+      var a = DAYS[r.days[0]], b = DAYS[r.days[r.days.length - 1]], n = r.days.length;
+      var name = n === 1 ? a : a + (n === 2 ? " en " : " tot ") + b;
+      return '<tr class="' + (r.days.indexOf(td) >= 0 ? "today" : "") + '"><td>' + name.charAt(0).toUpperCase() + name.slice(1) + "</td><td>" + r.t + "</td></tr>";
     }).join("");
   }
   paint(); setInterval(paint, 60000);
 
-  /* Marquee */
-  var mq = $("[data-marquee]");
-  if (mq) {
-    var one = D.services.map(function (s) { return "<span>" + esc(s.name) + '</span><svg aria-hidden="true"><use href="#i-sun"/></svg>'; }).join("");
-    mq.innerHTML = one + one + one + one;
-  }
-
-  /* Behandelingen met een klein kunstwerkje van haarlokken */
-  function art(c1, c2, seed) {
-    var p = "", i;
-    for (i = 0; i < 14; i++) {
-      var x = 30 + i * 9 + (seed % 3), a = 14 + (i % 4) * 4;
-      p += '<path d="M' + x + " 10 C " + (x - a) + " 60, " + (x + a) + " 110, " + (x - a / 2) + ' 180" stroke="url(#g' + seed + ')" stroke-width="' + (2.2 + (i % 3) * .8) + '" fill="none" stroke-linecap="round" opacity="' + (.55 + (i % 4) * .12) + '"/>';
-    }
-    return '<svg class="art" viewBox="0 0 190 190" aria-hidden="true"><defs><linearGradient id="g' + seed + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset=".45" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs><circle cx="120" cy="70" r="62" fill="' + c2 + '" opacity=".18"/>' + p + "</svg>";
-  }
+  /* Behandelingen */
   var grid = $("[data-services]");
   if (grid) {
-    grid.innerHTML = D.services.map(function (s, i) {
-      return '<article class="svc reveal">' + art(s.colors[0], s.colors[1], i) + '<span class="kind">' + esc(s.kind) + "</span><h3>" + esc(s.name).replace(/(behandeling|kapsel|extensies|weefsels)$/, "&shy;$1") + "</h3><p>" + esc(s.text) + '</p><button type="button" data-ask="' + s.id + '">Vraag aan</button></article>';
+    grid.innerHTML = D.services.map(function (s) {
+      return '<button type="button" class="svc" data-ask="' + s.id + '"><img src="img/haar/' + s.id + '.webp" alt="" width="800" height="600" loading="lazy"><span class="svc-t"><b>' + esc(s.name).replace(/(behandeling|kapsel|extensies|weefsels)$/, "&shy;$1") + "</b><span>" + esc(s.text) + "</span></span></button>";
     }).join("");
   }
 
   /* Verschijnen bij scrollen */
   if (!reduce && "IntersectionObserver" in window) {
     var ro = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } }); }, { threshold: .12, rootMargin: "0px 0px -40px 0px" });
-    $$(".reveal").forEach(function (el, i) { el.style.transitionDelay = (i % 3) * 100 + "ms"; ro.observe(el); });
+    $$(".reveal").forEach(function (el, i) { el.style.transitionDelay = (i % 2) * 80 + "ms"; ro.observe(el); });
   } else { $$(".reveal").forEach(function (el) { el.classList.add("in"); }); }
 
   /* ---------- Zee bij zonsondergang: lijnen als haarlokken ---------- */

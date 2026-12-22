@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Kapsalon Cotedazur | Burgstraat 85, Gent</title>
 <meta name="description" content="Kapsalon Cotedazur in de Burgstraat in Gent. Balayage, dameskapsel, extensions, weaves, keratine en kinderkapsel. Vraag online een afspraak aan.">
 <meta name="robots" content="noindex, nofollow">
@@ -25,10 +25,10 @@
   <a class="logo" href="#top" aria-label="Kapsalon Cotedazur, naar boven"><img class="light" src="img/logo-wit.svg" alt="Kapsalon Cotedazur"><img class="dark" src="img/logo.svg" alt=""></a>
   <ul>
     <li><a href="#behandelingen">Behandelingen</a></li>
-    <li><a href="#studio">Balayage-studio</a></li>
+    <li><a href="#studio">Kapselstudio</a></li>
     <li><a href="#langskomen">Langskomen</a></li>
   </ul>
-  <a class="cta" href="#afspraak">Afspraak aanvragen</a>
+  <a class="cta" href="#afspraak">Afspraak<span> aanvragen</span></a>
 </nav>
 
 <header class="hero" id="top">
@@ -40,45 +40,36 @@
       <p class="sub">Balayage, kleur, extensions en keratine in de Burgstraat, op wandelafstand van het Gravensteen.</p>
       <div class="ctas">
         <a class="btn btn-sun" href="#afspraak"><svg aria-hidden="true"><use href="#i-cal"/></svg>Vraag een afspraak</a>
-        <a class="btn btn-ghost" href="#studio">Probeer de balayage-studio</a>
+        <a class="btn btn-ghost" href="#studio">Ontwerp je kapsel</a>
       </div>
     </div>
   </div>
   <div class="chips">
     <a class="pill" href="#langskomen" data-status><span class="dot"></span><span data-status-text>&nbsp;</span></a>
-    <span class="pill"><span class="stars" aria-hidden="true">★★★★★</span><span><b data-rating>4,9</b> op Google, <span data-rating-count>139</span> reviews</span></span>
+    <span class="pill"><span class="stars" aria-hidden="true">★★★★★</span><span><b data-rating>4,9</b> op Google<span class="more">, <span data-rating-count>139</span> reviews</span></span></span>
   </div>
 </header>
 
-<div class="marquee" aria-hidden="true"><div class="track" data-marquee></div></div>
-
 <main>
-  <section class="sec" id="over">
-    <div class="sun-deco" aria-hidden="true"></div>
-    <div class="wrap">
-      <div class="about">
-        <div class="reveal">
-          <p class="eyebrow">Sinds 2008</p>
-          <h2 class="h2">Haar met <em>zon</em> erin</h2>
-        </div>
-        <p class="lead reveal">Cotedazur is een kapsalon in de Burgstraat in Gent. Je kan er terecht voor een knipbeurt, kleur en balayage, extensions, weaves en een keratinebehandeling. Kom met een foto of een idee, dan bekijken we samen wat bij je haar past.</p>
+  <section class="over" id="over">
+    <div class="wrap about">
+      <div class="reveal">
+        <h2 class="h2">Haar met zon erin</h2>
+        <p class="lead">Knippen, kleur, balayage, extensions, weaves en keratine in de Burgstraat. Kom met een foto of een idee, dan bekijken we samen wat bij je haar past.</p>
       </div>
       <div class="stats reveal">
-        <div><b data-count="2008">2008</b><span>open sinds</span></div>
+        <div><b>2008</b><span>open sinds</span></div>
         <div><b data-rating>4,9</b><span>op 5 op Google</span></div>
-        <div><b data-rating-count>139</b><span>reviews van klanten</span></div>
+        <div><b data-rating-count>139</b><span>reviews</span></div>
       </div>
     </div>
   </section>
 
   <section class="sec services" id="behandelingen">
     <div class="wrap">
-      <div class="svc-head">
-        <div class="reveal">
-          <p class="eyebrow">Behandelingen</p>
-          <h2 class="h2">Wat we <em>doen</em></h2>
-        </div>
-        <p class="lead reveal" style="max-width:40ch">Kies een behandeling om meteen een afspraak aan te vragen. Prijs en duur hoor je van de kapsalon.</p>
+      <div class="svc-head reveal">
+        <h2 class="h2">Wat we doen</h2>
+        <p class="lead">Tik op een behandeling om een afspraak aan te vragen. Prijs en duur hoor je van de kapsalon.</p>
       </div>
       <div class="svc-grid" data-services></div>
     </div>
@@ -86,36 +77,77 @@
 
   <section class="sec studio" id="studio" aria-labelledby="studio-title">
     <div class="wrap">
-      <div class="reveal" style="max-width:760px">
-        <p class="eyebrow" style="color:var(--sky)">Balayage-studio</p>
-        <h2 class="h2" id="studio-title">Zie je balayage <em>vooraf</em></h2>
-        <p class="lead">Kies je basiskleur en de tint die erbij komt. Zo zie je hoe een balayage ongeveer uitvalt. In de zaak kijken we samen wat bij je haar past.</p>
+      <div class="studio-head reveal">
+        <h2 class="h2" id="studio-title">Ontwerp je kapsel</h2>
+        <p class="lead">Kies een kapsel, een lengte en je kleur, en draai het hoofd rond. Past het? Voeg het toe aan je afspraak.</p>
       </div>
-      <div class="studio-grid">
-        <div class="mirror reveal"><canvas id="hair" aria-label="Voorbeeld van je balayage" role="img"></canvas><span class="label" data-look-label>&nbsp;</span></div>
-        <div class="reveal">
-          <div class="ctrl-group"><h3>Je eigen kleur</h3><div class="swatches" data-bases role="radiogroup" aria-label="Basiskleur"></div></div>
-          <div class="ctrl-group"><h3>De lichte tint</h3><div class="swatches" data-lights role="radiogroup" aria-label="Lichte tint"></div></div>
-          <div class="ctrl-group range"><h3>Waar begint het licht?</h3><input type="range" min="10" max="80" value="45" data-start aria-label="Hoogte waar de balayage begint"><div class="row"><span>hoog</span><span>laag</span></div></div>
-          <div class="ctrl-group range"><h3>Hoe sterk?</h3><input type="range" min="15" max="100" value="60" data-strength aria-label="Sterkte van de balayage"><div class="row"><span>subtiel</span><span>uitgesproken</span></div></div>
-          <button class="btn btn-sun" type="button" data-use-look><svg aria-hidden="true"><use href="#i-cal"/></svg>Vraag deze balayage aan</button>
-          <p class="note">Een voorbeeld op het scherm, geen belofte. Je echte resultaat hangt af van je haar.</p>
+      <div class="st" data-st>
+        <div class="st-view" data-view>
+          <img src="img/kapsel/poster.webp" alt="" width="880" height="992" loading="lazy" data-poster>
+          <canvas id="hoofd" role="img" aria-label="3D-voorbeeld van je kapsel. Sleep om te draaien."></canvas>
+          <p class="st-turnhint" data-turnhint>Sleep om te draaien</p>
+          <div class="st-skin" data-skin role="radiogroup" aria-label="Huidtint van het voorbeeld"></div>
+          <div class="st-turn" role="group" aria-label="Bekijk het hoofd van">
+            <button type="button" data-turn="0">Voor</button><button type="button" data-turn="-1.45">Zij</button><button type="button" data-turn="3.14159">Achter</button>
+          </div>
+        </div>
+        <div class="st-side">
+          <div class="st-tabs" role="tablist" aria-label="Stappen" data-tabs>
+            <button type="button" role="tab" data-tab="kapsel" id="tab-kapsel" aria-controls="p-kapsel"><i>1</i>Kapsel</button>
+            <button type="button" role="tab" data-tab="lengte" id="tab-lengte" aria-controls="p-lengte"><i>2</i>Lengte</button>
+            <button type="button" role="tab" data-tab="kleur" id="tab-kleur" aria-controls="p-kleur"><i>3</i>Kleur</button>
+            <button type="button" role="tab" data-tab="techniek" id="tab-techniek" aria-controls="p-techniek"><i>4</i>Techniek</button>
+          </div>
+          <div class="st-panels">
+            <section class="st-panel" id="p-kapsel" data-panel="kapsel" aria-labelledby="tab-kapsel">
+              <h3><i>1</i>Kapsel</h3>
+              <div class="thumbs" data-opt="cut" role="radiogroup" aria-label="Kapsel"></div>
+              <div class="pair">
+                <div><h4>Pony</h4><div class="seg" data-opt="fringe" role="radiogroup" aria-label="Pony"></div></div>
+                <div><h4>Scheiding</h4><div class="seg" data-opt="part" role="radiogroup" aria-label="Scheiding"></div></div>
+              </div>
+            </section>
+            <section class="st-panel" id="p-lengte" data-panel="lengte" aria-labelledby="tab-lengte">
+              <h3><i>2</i>Lengte</h3>
+              <div class="slide"><div class="top"><h4>Lengte</h4><output data-out="len"></output></div><input type="range" min="0" max="100" data-range="len" aria-label="Lengte"></div>
+              <h4>Structuur</h4><div class="seg" data-opt="tex" role="radiogroup" aria-label="Structuur"></div>
+            </section>
+            <section class="st-panel" id="p-kleur" data-panel="kleur" aria-labelledby="tab-kleur">
+              <h3><i>3</i>Kleur</h3>
+              <div><div class="top"><h4>Je eigen kleur of een nieuwe</h4><output data-out="base"></output></div><div class="sws" data-opt="base" role="radiogroup" aria-label="Kleur van je haar"></div></div>
+            </section>
+            <section class="st-panel" id="p-techniek" data-panel="techniek" aria-labelledby="tab-techniek">
+              <h3><i>4</i>Techniek</h3>
+              <div class="thumbs small" data-opt="tech" role="radiogroup" aria-label="Kleurtechniek"></div>
+              <div class="tint"><div data-tint>
+                <div class="top"><h4>Tweede kleur</h4><output data-out="light"></output></div><div class="sws" data-opt="light" role="radiogroup" aria-label="Tweede kleur"></div>
+                </div>
+                <div class="pair">
+                  <div class="slide" data-dim="start"><div class="top"><h4>Begint</h4><output data-out="start"></output></div><input type="range" min="10" max="85" data-range="start" aria-label="Waar de tweede kleur begint"></div>
+                  <div class="slide" data-dim="strength"><div class="top"><h4>Sterkte</h4><output data-out="strength"></output></div><input type="range" min="20" max="100" data-range="strength" aria-label="Sterkte van de tweede kleur"></div>
+                </div>
+              </div>
+              <div class="pair">
+                <div data-dim="zone"><h4>Waar</h4><div class="seg multi" data-zone role="group" aria-label="Waar komt de tweede kleur"></div></div>
+                <div><h4>Donkere wortel</h4><div class="seg" data-opt="root" role="radiogroup" aria-label="Donkere wortel"></div></div>
+              </div>
+            </section>
+          </div>
+          <div class="st-foot">
+            <p data-look-label aria-live="polite">&nbsp;</p>
+            <button class="btn btn-sun" type="button" data-use-look>Voeg toe aan je afspraak</button>
+          </div>
         </div>
       </div>
+      <p class="note">Een voorbeeld op het scherm, geen belofte. Wat echt kan, hangt af van je haar. Dat bekijken we samen in de zaak.</p>
     </div>
   </section>
 
   <section class="sec book" id="afspraak" aria-labelledby="book-title">
     <div class="wrap book-grid">
       <div class="book-side reveal">
-        <p class="eyebrow">Afspraak</p>
-        <h2 class="h2" id="book-title">Vraag een <em>afspraak</em> aan</h2>
+        <h2 class="h2" id="book-title">Vraag een afspraak aan</h2>
         <p class="lead">Ook 's avonds of op zondag, wanneer het jou past. De kapsalon belt je terug met een vast uur.</p>
-        <div class="why">
-          <div><b>1</b><p>Kies wat je wil laten doen.</p></div>
-          <div><b>2</b><p>Kies een dag en of je liever 's morgens of 's middags komt.</p></div>
-          <div><b>3</b><p>Je krijgt een telefoontje of mail met je uur.</p></div>
-        </div>
       </div>
       <div>
         <form class="form reveal" id="booking" novalidate>
@@ -123,7 +155,12 @@
             <legend>Wat wil je laten doen?</legend>
             <div class="checks" data-svc-checks></div>
           </fieldset>
-          <div class="look" data-look><span data-look-text></span><button type="button" data-look-remove>Verwijder</button></div>
+          <div class="look" data-look aria-live="polite"><div>
+            <div class="look-in">
+              <div class="look-pics" data-look-pics></div>
+              <div class="look-txt"><b>Jouw kapsel</b><p data-look-text></p><div class="look-btns"><a href="#studio">Aanpassen</a><button type="button" data-look-remove>Verwijder</button></div></div>
+            </div>
+          </div></div>
           <fieldset data-f="when">
             <legend>Wanneer?</legend>
             <div class="grid2">
@@ -137,14 +174,14 @@
             <div class="grid2">
               <div class="field"><label for="bname">Naam</label><input id="bname" name="bname" autocomplete="name"></div>
               <div class="field"><label for="bphone">Telefoon</label><input id="bphone" name="bphone" type="tel" inputmode="tel" autocomplete="tel"></div>
-              <div class="field full"><label for="bnote">Iets dat we moeten weten? <span style="color:var(--muted)">(niet verplicht)</span></label><textarea id="bnote" name="bnote" placeholder="Bijvoorbeeld: lengte van je haar nu, of je al gekleurd hebt."></textarea></div>
+              <div class="field full"><label for="bnote">Opmerking <span style="color:var(--muted)">(mag leeg blijven)</span></label><textarea id="bnote" name="bnote" rows="2" placeholder="Bijvoorbeeld: hoe lang je haar nu is, of het al gekleurd is."></textarea></div>
             </div>
           </fieldset>
-          <p class="err" data-berr role="alert"></p>
-          <button class="btn btn-sea" type="submit" style="width:100%">Aanvraag klaarzetten</button>
+          <div class="send"><p class="err" data-berr role="alert"></p><button class="btn btn-sea" type="submit">Aanvraag klaarzetten</button></div>
         </form>
         <div class="summary" data-summary aria-live="polite">
           <h3>Je aanvraag staat klaar</h3>
+          <div class="look-pics" data-sum-pics hidden></div>
           <dl data-sum></dl>
           <div class="btns">
             <button class="btn btn-sun" type="button" data-bsend><svg aria-hidden="true"><use href="#i-mail"/></svg>Verstuur naar de kapsalon</button>
@@ -159,7 +196,6 @@
   <section class="sec visit" id="langskomen">
     <div class="wrap visit-grid">
       <div class="reveal">
-        <p class="eyebrow">Langskomen</p>
         <p class="addr">Burgstraat 85<br>9000 Gent</p>
         <p class="lead">In het centrum, op wandelafstand van het Gravensteen.</p>
         <div class="links">
@@ -185,12 +221,6 @@
   </div>
 </footer>
 
-<nav class="mbar" aria-label="Snel">
-  <a data-tel href="tel:+3293245555"><svg aria-hidden="true"><use href="#i-phone"/></svg>Bel</a>
-  <a class="main" href="#afspraak"><svg aria-hidden="true"><use href="#i-cal"/></svg>Afspraak</a>
-  <a data-maps href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Route</a>
-</nav>
-
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="box">
     <h3 id="modal-title">Dit is een demo</h3>
@@ -201,7 +231,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/main.js"></script>
-<script src="js/studio.js"></script>
 <script src="js/booking.js"></script>
+<script src="js/studio.js"></script>
 </body>
 </html>

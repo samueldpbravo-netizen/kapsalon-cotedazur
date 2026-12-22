@@ -4,12 +4,19 @@ Open `index.html` in een browser. Alles werkt zonder internet, behalve de knoppe
 
 ## Wat zit erin
 
-- **Hero**: een zee bij zonsondergang op een canvas. De lijnen van het water bewegen als haarlokken en reageren op de muis. De naam verschijnt letter per letter. Live status: open of gesloten, en wanneer de zaak weer opent.
-- **Balayage-studio** (de reden om te betalen): de klant kiest haar eigen haarkleur, een lichte tint, waar het licht begint en hoe sterk. Ze ziet het meteen op een tekening van haar van achteren in een spiegel. Met één knop gaat die keuze mee in de afspraakaanvraag. De kapper weet dan al wat de klant wil voor ze binnenkomt.
-- **Afspraak aanvragen**: behandeling kiezen, voorkeursdag, voormiddag of namiddag, naam en telefoon. Gesloten dagen worden tegengehouden met de eerstvolgende open dag erbij. Op het einde staat een overzicht klaar om te versturen of te bellen.
-- **Behandelingen**: zes kaarten met een getekend kunstwerkje van haar in de kleuren van de behandeling. "Vraag aan" vult het formulier meteen in.
+- **Hero**: een zee bij zonsondergang op een canvas. De lijnen van het water bewegen als haarlokken en reageren op de muis. Live status: open of gesloten, en wanneer de zaak weer opent.
+- **Kapselstudio** (de reden om te betalen): een 3D-hoofd dat je met je vinger of muis ronddraait. In vier stappen kiest de klant een kapsel (6 soorten, pony, scheiding), de lengte en structuur, de eigen kleur, en een techniek (balayage, highlights, ombré, lokken rond het gezicht) met tweede kleur, begin, sterkte, plaats (voor, zij, achter) en donkere wortel. "Voeg toe aan je afspraak" zet het kapsel met drie beelden en een beschrijving in de aanvraag. De mail naar de kapsalon bevat een link die precies dat kapsel opnieuw opent.
+- **Afspraak aanvragen**: behandeling, dag, moment, naam en telefoon. Gesloten dagen worden tegengehouden met de eerstvolgende open dag erbij. Op het einde staat een overzicht klaar om te versturen of te bellen.
+- **Behandelingen**: zes naast elkaar, drie per rij, ook op gsm. Tikken vult de aanvraag meteen in.
 - **Uren en route**, juridische info, privacy, cookies. Geen cookies, de site bewaart niets in de browser.
-- Nieuw logo (`img/logo.svg`, `img/logo-wit.svg`, `img/logo-staand.svg`, `img/favicon.svg`): een zon boven drie golvende lokken, volledig vector.
+- Logo (`img/logo.svg`, `img/logo-wit.svg`, `img/logo-staand.svg`, `img/favicon.svg`): dikke donkerblauwe letters zoals op de gevel, met een zon boven drie golvende lokken.
+
+### Hoe de kapselstudio werkt
+
+- `js/kapsel3d.js` tekent het hoofd en tot 15.000 lokken met WebGL2, zonder bibliotheek. Op gsm zijn het er 9.000, en het aantal beeldpunten zakt vanzelf als het toestel het niet volgt.
+- `js/hoofd.js` is het hoofdmodel uit MakeHuman, vrij te gebruiken (CC0).
+- Alles laadt pas wanneer de studio in de buurt van het scherm komt. Zonder WebGL2 blijven alle keuzes werken met een vast beeld.
+- Kapsels, technieken en kleuren staan in `js/data.js` onder `studio`. De kleine beelden in `img/kapsel` zijn schermafdrukken van hetzelfde hoofd.
 
 Alle gegevens staan in **`js/data.js`**. Daar pas je uren, sluitingsdagen, teksten en kleuren aan.
 
@@ -24,10 +31,12 @@ De Planity-pagina van de zaak is niet geclaimd ("Vous êtes responsable de Kapsa
 | Openingsuren | wo tot za 09:00 tot 18:00, zo tot di gesloten | Van de Fresha-pagina. Een andere samenvatting zei di tot za. Vraag het. |
 | E-mail | cotedazur85@hotmail.com | Gevonden in een gids, niet op een eigen site. Vraag of ze die nog lezen. |
 | Behandelingen | balayage, dameskapsel, extensions, weaves, keratine, kinderkapsel | Komt van Fresha. De korte uitleg bij elke behandeling is door ons geschreven: laat ze die nalezen. |
+| Kapselstudio | 6 kapsels, 5 technieken, 16 kleuren | Vraag welke de kapper zelf doet en haal de rest weg. |
 | Prijzen | niet op de site | Niet gevonden. Als ze prijzen willen tonen, voegen we ze toe. |
 | "Sinds 2008" | 2008 | Oprichtingsdatum van het bedrijf in de Gouden Gids (21 juli 2008). |
 | Score | 4,9 uit 139 reviews | Checken op Google vlak voor het bezoek. |
-| Foto's | geen | Vraag 6 tot 10 foto's: balayage-resultaten, de zaak, de gevel. |
+| Foto's | beelden van het 3D-hoofd in `img/haar` (800 bij 600) | Vervang door echte haarfoto's. Vraag 6 tot 10 foto's: balayage-resultaten, de zaak, de gevel. |
+| Letters van het logo | Jost, dik en donkerblauw | Nagetekend naar de beschrijving van de gevel. Vergelijk met het echte bord. |
 
 ## Lanceren
 
@@ -38,13 +47,13 @@ De Planity-pagina van de zaak is niet geclaimd ("Vous êtes responsable de Kapsa
 
 ## Prijsvoorstel
 
-- **€950 eenmalig**: site, nieuw logo, balayage-studio, afspraakformulier, lancering.
+- **€950 eenmalig**: site, nieuw logo, kapselstudio in 3D, afspraakformulier, lancering.
 - **€29 per maand**: hosting, uren en vakantiedagen bijwerken, teksten en foto's aanpassen, 1 kleine wijziging per maand.
 - Argument: een balayage is een van de duurste behandelingen in een kapsalon. Eén extra kleurklant per maand betaalt het abonnement.
 - Ter vergelijking: een webbureau vraagt voor een site op maat al snel €1.500 tot €3.000. Boekplatformen rekenen per maand of per nieuwe klant, en de klant boekt dan op hun platform, niet bij jou.
 
 ## Timing (plan 43)
 
-Niet in de week voor Kerstmis en Nieuwjaar (drukste weken van een kapper). Bezoek in januari op woensdag of donderdag, rond 14 uur, als het rustig is. Toon de balayage-studio op je gsm: laat de kapper zelf een kleur kiezen.
+Niet in de week voor Kerstmis en Nieuwjaar (drukste weken van een kapper). Bezoek in januari op woensdag of donderdag, rond 14 uur, als het rustig is. Toon de kapselstudio op je gsm: laat de kapper zelf een kapsel en kleur kiezen.
 
-Lettertypes: Bodoni Moda en Jost, SIL Open Font License (zie `fonts/`).
+Lettertype: Jost, SIL Open Font License (zie `fonts/`).

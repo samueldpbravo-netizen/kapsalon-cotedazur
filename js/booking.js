@@ -10,17 +10,18 @@
 
   var checks = $("[data-svc-checks]");
   checks.innerHTML = D.services.map(function (s) {
-    return '<label class="check"><input type="checkbox" name="svc" value="' + s.id + '"><span>' + esc(s.name) + "</span></label>";
+    return '<label class="check"><input type="checkbox" name="svc" value="' + s.id + '" aria-label="' + esc(s.name) + '"><span>' + esc(s.short || s.name) + "</span></label>";
   }).join("");
 
   var look = null;
   var lookBox = $("[data-look]");
+  function pics(l) { return l.pics.map(function (p) { return '<figure><img src="' + esc(p.src) + '" alt="' + esc(p.alt) + '" width="165" height="195"></figure>'; }).join(""); }
   function showLook(l) {
     look = l;
-    if (!l) { lookBox.classList.remove("show"); return; }
-    $("[data-look-text]").textContent = "Jouw balayage: " + l.text;
-    lookBox.style.setProperty("--l1", l.base);
-    lookBox.style.setProperty("--l2", l.light);
+    if (!l) { lookBox.classList.remove("show"); $("button", lookBox).tabIndex = -1; document.dispatchEvent(new CustomEvent("cote:look-removed")); return; }
+    $("[data-look-text]").textContent = l.hair + " " + l.color;
+    $("[data-look-pics]").innerHTML = pics(l);
+    $("button", lookBox).tabIndex = 0;
     lookBox.classList.add("show");
   }
   $("[data-look-remove]").addEventListener("click", function () { showLook(null); });
@@ -36,7 +37,7 @@
     if (!$("[data-summary]").classList.contains("show")) return;
     edit();
   }
-  document.addEventListener("cote:look", function (e) { showLook(e.detail); pick("balayage"); goForm(); });
+  document.addEventListener("cote:look", function (e) { showLook(e.detail); e.detail.services.forEach(pick); goForm(); });
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-ask]");
     if (!b) return;
@@ -56,9 +57,11 @@
     return null;
   }
   function longDate(d) { return d.toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long" }); }
+  var open = [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return D.hours[d]; });
+  var openDays = "De kapsalon is open van " + H.DAYS[open[0]].toLowerCase() + " tot " + H.DAYS[open[open.length - 1]].toLowerCase() + ".";
   function checkDate() {
     var d = parseDate(date.value);
-    hint.classList.remove("warn"); hint.textContent = "";
+    hint.classList.remove("warn"); hint.textContent = openDays;
     if (!d) return false;
     if (d < parseDate(date.min)) { hint.classList.add("warn"); hint.textContent = "Kies een dag vanaf morgen."; return false; }
     if (d > parseDate(date.max)) { hint.classList.add("warn"); hint.textContent = "Kies een dag in de komende vier maanden."; return false; }
@@ -73,6 +76,7 @@
     hint.textContent = longDate(d).replace(/^./, function (c) { return c.toUpperCase(); }) + ", open van " + h[0] + " tot " + h[1] + ".";
     return true;
   }
+  checkDate();
   date.addEventListener("change", checkDate);
   date.addEventListener("input", checkDate);
 
@@ -109,7 +113,7 @@
     });
     current = {
       services: svc,
-      look: look ? look.text : "",
+      look: look,
       date: longDate(parseDate(date.value)),
       part: $("#bpart").value,
       name: $("#bname").value.trim(),
@@ -117,10 +121,11 @@
       note: $("#bnote").value.trim()
     };
     var rows = [["Wat", current.services.join(", ")]];
-    if (current.look) rows.push(["Balayage", current.look]);
+    if (current.look) rows.push(["Kapsel", current.look.hair], ["Kleur", current.look.color]);
     rows.push(["Wanneer", current.date + ", " + current.part.toLowerCase()], ["Naam", current.name], ["Telefoon", current.phone]);
     if (current.note) rows.push(["Opmerking", current.note]);
     $("[data-sum]").innerHTML = rows.map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("");
+    var sp = $("[data-sum-pics]"); sp.hidden = !current.look; sp.innerHTML = current.look ? pics(current.look) : "";
     form.style.display = "none";
     var sum = $("[data-summary]");
     sum.classList.add("show");
@@ -137,7 +142,7 @@
   function body(c) {
     var t = "Nieuwe aanvraag via de website\n\n";
     t += "Wat: " + c.services.join(", ") + "\n";
-    if (c.look) t += "Balayage: " + c.look + "\n";
+    if (c.look) t += "Kapsel: " + c.look.hair + "\nKleur: " + c.look.color + "\nBekijk het kapsel in 3D: " + c.look.link + "\n";
     t += "Voorkeur: " + c.date + ", " + c.part.toLowerCase() + "\n";
     t += "Naam: " + c.name + "\nTelefoon: " + c.phone + "\n";
     if (c.note) t += "Opmerking: " + c.note + "\n";
