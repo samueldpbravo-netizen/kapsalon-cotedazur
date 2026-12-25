@@ -439,3 +439,7 @@ footer { background: var(--sea-2); color: #e9e1d3; padding: 52px 0 40px; font-si
   .kicker, .hero h1 span, .hero .sub, .hero .ctas, .hero .chips { opacity: 1; transform: none; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* geen los woord op de laatste regel */
+p, li, dd, figcaption { text-wrap: pretty; }
+.hero .sub { text-wrap: balance; }
